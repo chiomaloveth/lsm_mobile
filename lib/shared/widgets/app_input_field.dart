@@ -1,1 +1,102 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:lsm_app/core/constants/spacing.dart';
+import 'package:lsm_app/core/utils/extensions.dart';
+import 'package:lsm_app/shared/styles/text_style.dart';
 
+class AppField extends StatelessWidget {
+  const AppField({
+    super.key,
+    required this.controller,
+    required this.title,
+    required this.hintText,
+    this.obscure = false,
+    this.inputFormatters,
+    this.prefix,
+    this.suffix,
+    this.onTap,
+    this.onChanged,
+    this.validator,
+    this.prefixIcon,
+    this.readOnly = false,
+    this.autovalidateMode,
+    this.keyboardType = TextInputType.text,
+    this.phoneCount = 0, //Make this required
+    this.maxLines = 1,
+    this.textInputAction,
+  });
+
+  final TextEditingController controller;
+  final String title;
+  final String hintText;
+  final bool obscure;
+  final Widget? prefix;
+  final Widget? suffix;
+  final Widget? prefixIcon;
+  final VoidCallback? onTap;
+  final bool readOnly;
+  final void Function(String)? onChanged;
+  final FormFieldValidator<String>? validator;
+  final AutovalidateMode? autovalidateMode;
+  final TextInputType keyboardType;
+  final List<TextInputFormatter>? inputFormatters;
+  final int phoneCount;
+  final int maxLines;
+  final TextInputAction? textInputAction;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        //Field name
+        TextRegular(title, fontWeight: FontWeight.w500),
+        4.verticalSpace,
+        //Field name with green color border
+        TextFormField(
+          keyboardType: keyboardType,
+          inputFormatters: inputFormatters,
+          textInputAction: textInputAction,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          readOnly: readOnly,
+          maxLines: maxLines,
+          controller: controller,
+          onTap: onTap,
+          onChanged: onChanged,
+          validator: validator,
+          obscureText: obscure,
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: context.colorScheme.onSecondary.withOpacity(0.08),
+
+            prefix: prefix,
+            suffixIcon: suffix,
+            prefixIconConstraints: BoxConstraints(minWidth: 0, minHeight: 0),
+            prefixIcon: prefixIcon,
+            contentPadding: EdgeInsets.symmetric(
+              vertical: AppSpacings.k4,
+              horizontal: AppSpacings.k8,
+            ),
+            errorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(
+                width: 1.5,
+                color: context.colorScheme.error.withOpacity(0.1),
+              ),
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide.none,
+            ),
+            hintText: hintText,
+            hintStyle: context.textTheme.bodySmall?.copyWith(
+              color: Colors.grey[600],
+            ),
+          ),
+        ).onTap(onTap: onTap),
+      ],
+    );
+  }
+}

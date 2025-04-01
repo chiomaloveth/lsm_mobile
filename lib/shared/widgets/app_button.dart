@@ -6,7 +6,7 @@ import 'package:lsm_app/shared/styles/text_style.dart';
 
 class CustomButton extends StatelessWidget {
   final String title;
-  final Function()? press;
+  final Function()? onTap;
   final double? width;
   final double? height;
   final double? radius;
@@ -18,7 +18,7 @@ class CustomButton extends StatelessWidget {
   const CustomButton({
     super.key,
     required this.title,
-    this.press,
+    this.onTap,
     this.bgColor,
     this.textColor,
     this.isDisabledBorder = true,
@@ -58,9 +58,9 @@ class CustomButton extends StatelessWidget {
               : TextRegular(
                 title,
                 fontSize: 14.spMax,
-                fontWeight: FontWeight.w700,
-                color: textColor ?? context.colorScheme.onSecondary,
+                fontWeight: FontWeight.w500,
+                color: textColor ?? context.colorScheme.surface,
               ),
-    ).onTap(onTap: activeButton ? press : () {});
+    ).onTap(onTap: activeButton ? onTap : () {});
   }
 }

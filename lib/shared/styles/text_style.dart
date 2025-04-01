@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lsm_app/core/constants/colors.dart';
+import 'package:lsm_app/core/constants/fonts.dart';
 import 'package:lsm_app/core/utils/extensions.dart';
 
 class AppTextBase extends StatelessWidget {
@@ -30,7 +31,7 @@ class AppTextBase extends StatelessWidget {
       text ?? '',
       style: const TextStyle(
         fontSize: 14,
-        fontFamily: "AppFont.font",
+        fontFamily: AppFont.font,
       ).merge(style),
       textAlign: textAlign,
       overflow: overflow,
@@ -85,7 +86,7 @@ class TextRegular extends AppTextBase {
     super.key,
     TextStyle? style,
     double fontSize = 14,
-    FontWeight fontWeight = FontWeight.bold,
+    FontWeight fontWeight = FontWeight.normal,
     Color? color,
     double? height,
     double? letterSpacing,
@@ -127,11 +128,11 @@ class TextHeader extends AppTextBase {
     String super.text, {
     super.key,
     super.style,
-    double fontSize = 16,
+    double fontSize = 22,
     super.textAlign = null,
     TextOverflow? overflow,
     Color? color,
-    FontWeight fontWeight = FontWeight.w600,
+    FontWeight fontWeight = FontWeight.w500,
     super.maxLines = 2,
     super.softWrap,
   }) : _customStyle = style,
