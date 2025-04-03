@@ -17,7 +17,7 @@ class AccountCreatedSuccessScreen extends StatelessWidget {
             TextRegular('Thank you for signing up! You’ve just taken the first step toward a supportive and uplifting community',
             color: context.colorScheme.onSecondary.withOpacity(0.5),),
             Spacer(),
-            CustomButton(title: '', onTap: () {}),
+            CustomButton(title: '', onTap: () {},),
           ],
         ),
       ),
