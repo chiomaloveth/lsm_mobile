@@ -19,22 +19,4 @@ class IAuthRepository implements AuthRepository {
 
   final Dio _dio;
   late AuthClient _client;
-
-  @override
-  Future<Either<void, void>> registerUser() {
-    // TODO: implement registerUser
-    throw UnimplementedError();
-  }
-
-  @override
-  Future<void> updateUserName() {
-    // TODO: implement updateUserName
-    throw UnimplementedError();
-  }
-
-  @override
-  Future<void> verifyOtp() {
-    // TODO: implement verifyOtp
-    throw UnimplementedError();
-  }
 }
