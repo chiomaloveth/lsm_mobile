@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lsm_app/core/constants/spacing.dart';
 import 'package:lsm_app/core/utils/extensions.dart';
 import 'package:lsm_app/core/utils/validations.dart';
+import 'package:lsm_app/features/auth/presentation/screens/login_screen.dart';
 import 'package:lsm_app/features/auth/presentation/screens/register_username_screen.dart';
 import 'package:lsm_app/features/auth/presentation/widgets/privacy_terms_widget.dart';
 import 'package:lsm_app/shared/styles/text_style.dart';
@@ -38,7 +39,10 @@ class _RegisterPasswordScreenState extends State<RegisterPasswordScreen> {
             controller: TextEditingController(),
             validator: AppValidations.validatedEmail,
             hintText: 'Enter new password',
-            suffix: Icon(Icons.remove_red_eye),
+            suffix: Icon(
+              Icons.remove_red_eye,
+              color: context.colorScheme.onPrimary,
+            ),
           ),
           10.verticalSpace,
           AppField(
@@ -46,12 +50,18 @@ class _RegisterPasswordScreenState extends State<RegisterPasswordScreen> {
             controller: TextEditingController(),
             validator: AppValidations.validatedEmail,
             hintText: 'Confirm new password',
-            suffix: Icon(Icons.remove_red_eye),
+            suffix: Icon(
+              Icons.remove_red_eye,
+              color: context.colorScheme.onPrimary,
+            ),
           ),
           Spacer(flex: 2),
-          CustomButton(title: 'Continue', onTap: (){
-            context.push(RegisterUsernameScreen.routeName);
-          },),
+          CustomButton(
+            title: 'Continue',
+            onTap: () {
+              context.push(RegisterUsernameScreen.routeName);
+            },
+          ),
           14.verticalSpace,
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -61,10 +71,11 @@ class _RegisterPasswordScreenState extends State<RegisterPasswordScreen> {
                 'Already have an account?',
                 color: context.colorScheme.onSecondary.withOpacity(0.5),
               ),
-              TextRegular(
-                'Sign in',
-                color: context.colorScheme.primary,
-              ).onTap(onTap: () {}),
+              TextRegular('Sign in', color: context.colorScheme.primary).onTap(
+                onTap: () {
+                  context.push(LoginScreen.routeName);
+                },
+              ),
             ],
           ),
           Spacer(),

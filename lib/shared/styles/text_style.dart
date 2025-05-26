@@ -65,7 +65,7 @@ class TextRegularGrey extends AppTextBase {
 
   @override
   Widget build(BuildContext context) {
-    final defaultColor = context.colorScheme.onPrimary;
+    final defaultColor = context.colorScheme.onSecondary;
     return AppTextBase(
       super.text ?? '',
       textAlign: textAlign,
@@ -86,7 +86,7 @@ class TextRegular extends AppTextBase {
     super.key,
     TextStyle? style,
     double fontSize = 14,
-    FontWeight fontWeight = FontWeight.normal,
+    FontWeight fontWeight = FontWeight.w500,
     Color? color,
     double? height,
     double? letterSpacing,
@@ -201,4 +201,66 @@ class TextBold extends AppTextBase {
       softWrap: softWrap,
     );
   }
+}
+
+class AppTextRich extends StatelessWidget {
+  const AppTextRich({
+    super.key,
+    this.text,
+    required this.spans,
+    this.style,
+    this.textAlign = TextAlign.left,
+    this.maxLines = 3,
+    this.overflow = TextOverflow.visible,
+    this.softWrap,
+  });
+
+  final String? text;
+  final List<InlineSpan> spans;
+  final TextStyle? style;
+  final TextAlign textAlign;
+  final int maxLines;
+  final TextOverflow overflow;
+  final bool? softWrap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text.rich(
+      TextSpan(
+        text: text ?? '',
+        style: const TextStyle(
+          fontSize: 14,
+          fontFamily: AppFont.font,
+        ).merge(style),
+        children: spans,
+      ),
+      textAlign: textAlign,
+      maxLines: maxLines,
+      overflow: overflow,
+      softWrap: softWrap,
+    );
+  }
+}
+
+class TextRegularRich extends AppTextRich {
+  TextRegularRich({
+    super.text,
+    required super.spans,
+    double fontSize = 14,
+    FontWeight fontWeight = FontWeight.w400,
+    Color? color,
+    TextStyle? style,
+    super.textAlign,
+    super.overflow,
+    super.maxLines,
+    super.softWrap,
+    super.key,
+  }) : super(
+         style: TextStyle(
+           fontSize: fontSize,
+           fontWeight: fontWeight,
+           color: color ?? AppColors.kBlack,
+           fontFamily: "Gilroy-Regular",
+         ).merge(style),
+       );
 }

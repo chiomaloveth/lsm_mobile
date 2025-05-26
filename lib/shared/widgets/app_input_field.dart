@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -22,9 +24,13 @@ class AppField extends StatelessWidget {
     this.readOnly = false,
     this.autovalidateMode,
     this.keyboardType = TextInputType.text,
-    this.phoneCount = 0, //Make this required
-    this.maxLines = 1,
+    this.phoneCount = 0,
+    this.minLines = 1,
+    this.maxLines = 10,
     this.textInputAction,
+    this.showTitle = true,
+    this.onWordCountChanged,
+    this.background,
   });
 
   final TextEditingController controller;
@@ -37,40 +43,68 @@ class AppField extends StatelessWidget {
   final VoidCallback? onTap;
   final bool readOnly;
   final void Function(String)? onChanged;
+  final void Function(int)? onWordCountChanged;
   final FormFieldValidator<String>? validator;
   final AutovalidateMode? autovalidateMode;
   final TextInputType keyboardType;
   final List<TextInputFormatter>? inputFormatters;
   final int phoneCount;
+  final int minLines;
   final int maxLines;
   final TextInputAction? textInputAction;
+  final bool showTitle;
+  final Color? background;
+
+  int _getWordCount(String text) {
+    return text
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((word) => word.isNotEmpty)
+        .length;
+  }
 
   @override
   Widget build(BuildContext context) {
     return Column(
-      mainAxisAlignment: MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        //Field name
-        TextRegular(title, fontWeight: FontWeight.w500),
-        4.verticalSpace,
-        //Field name with green color border
+        if (showTitle) ...[
+          TextRegular(title, fontWeight: FontWeight.w500),
+          4.verticalSpace,
+        ],
         TextFormField(
+          controller: controller,
+          obscureText: obscure,
           keyboardType: keyboardType,
           inputFormatters: inputFormatters,
           textInputAction: textInputAction,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
+          autovalidateMode:
+              autovalidateMode ?? AutovalidateMode.onUserInteraction,
           readOnly: readOnly,
+          minLines: minLines,
           maxLines: maxLines,
-          controller: controller,
           onTap: onTap,
-          onChanged: onChanged,
-          validator: validator,
-          obscureText: obscure,
+          onChanged: (value) {
+            if (onChanged != null) onChanged!(value);
+            if (onWordCountChanged != null) {
+              final wordCount = _getWordCount(value);
+              onWordCountChanged!(wordCount);
+            }
+          },
+          validator: (value) {
+            final wordCount = _getWordCount(value ?? '');
+            if (wordCount > 50) {
+              return 'Maximum 50 words required ($wordCount/50)';
+            }
+            return validator?.call(value);
+          },
+          style: context.textTheme.bodyLarge?.copyWith(
+            color: context.colorScheme.onSecondary,
+          ),
           decoration: InputDecoration(
             filled: true,
-            fillColor: context.colorScheme.onSecondary.withOpacity(0.08),
-
+            fillColor:
+                background ?? context.colorScheme.onPrimary.withOpacity(0.1),
             prefix: prefix,
             suffixIcon: suffix,
             prefixIconConstraints: BoxConstraints(minWidth: 0, minHeight: 0),
@@ -91,8 +125,9 @@ class AppField extends StatelessWidget {
               borderSide: BorderSide.none,
             ),
             hintText: hintText,
-            hintStyle: context.textTheme.bodySmall?.copyWith(
-              color: Colors.grey[600],
+
+            hintStyle: context.textTheme.bodyLarge?.copyWith(
+              color: context.colorScheme.onSecondary.withOpacity(0.5),
             ),
           ),
         ).onTap(onTap: onTap),

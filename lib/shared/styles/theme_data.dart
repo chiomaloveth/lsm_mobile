@@ -17,6 +17,7 @@ class AppThemeData {
       onPrimary: AppColors.kGrey,
       onSecondary: AppColors.kBlack,
       onSurface: AppColors.kWhite,
+      primaryContainer: AppColors.kGrey200,
     ),
   );
 }

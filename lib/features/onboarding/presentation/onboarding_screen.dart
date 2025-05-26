@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -6,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lsm_app/core/constants/images.dart';
 import 'package:lsm_app/core/constants/spacing.dart';
 import 'package:lsm_app/core/utils/extensions.dart';
+import 'package:lsm_app/features/auth/presentation/screens/login_screen.dart';
 import 'package:lsm_app/features/auth/presentation/screens/register_screen.dart';
 import 'package:lsm_app/features/onboarding/model/emotion_model.dart';
 import 'package:lsm_app/features/onboarding/presentation/widgets/wrap_button.dart';
@@ -142,6 +145,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           CustomButton(
             title: "Already have an account?, log in",
             bgColor: context.colorScheme.surface,
+            onTap: () {
+              context.go(LoginScreen.routeName);
+            },
             textColor: context.colorScheme.onSecondary,
           ),
           Spacer(),

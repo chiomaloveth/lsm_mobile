@@ -1,4 +1,4 @@
-package com.example.lsm_app
+package com.nostrahealth.nostrahealth
 
 import io.flutter.embedding.android.FlutterActivity
 

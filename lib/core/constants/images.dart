@@ -5,4 +5,5 @@ class AppImage {
 
   //Onboarding
   static const String kOnboardingImage = "assets/images/onboarding.png";
+  static const String kConfetti = 'assets/images/confetti.png';
 }

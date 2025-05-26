@@ -1,9 +1,12 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lsm_app/core/constants/spacing.dart';
 import 'package:lsm_app/core/utils/extensions.dart';
 import 'package:lsm_app/core/utils/validations.dart';
+import 'package:lsm_app/features/auth/presentation/screens/login_screen.dart';
 import 'package:lsm_app/features/auth/presentation/screens/register_password_screen.dart';
 import 'package:lsm_app/features/auth/presentation/widgets/google_button.dart';
 import 'package:lsm_app/features/auth/presentation/widgets/privacy_terms_widget.dart';
@@ -47,9 +50,12 @@ class _RegisterNameScreenState extends State<RegisterNameScreen> {
             hintText: 'Enter last name',
           ),
           Spacer(flex: 2),
-          CustomButton(title: 'Continue', onTap: () {
-            context.push(RegisterPasswordScreen.routeName);
-          }),
+          CustomButton(
+            title: 'Continue',
+            onTap: () {
+              context.push(RegisterPasswordScreen.routeName);
+            },
+          ),
           14.verticalSpace,
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -59,10 +65,11 @@ class _RegisterNameScreenState extends State<RegisterNameScreen> {
                 'Already have an account?',
                 color: context.colorScheme.onSecondary.withOpacity(0.5),
               ),
-              TextRegular(
-                'Sign in',
-                color: context.colorScheme.primary,
-              ).onTap(onTap: () {}),
+              TextRegular('Sign in', color: context.colorScheme.primary).onTap(
+                onTap: () {
+                  context.push(LoginScreen.routeName);
+                },
+              ),
             ],
           ),
           Spacer(),

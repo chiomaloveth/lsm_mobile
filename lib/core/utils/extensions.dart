@@ -22,7 +22,7 @@ extension PaddingExtension on Widget {
     return Padding(padding: EdgeInsets.all(value), child: this);
   }
 
-  Widget padSymmetric({double horizontal = 8.0, double vertical = 8.0}) {
+  Widget padSymmetric({double horizontal = 0.0, double vertical = 0.0}) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: horizontal, vertical: vertical),
       child: this,
