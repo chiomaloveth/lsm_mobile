@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import 'package:lsm_app/core/error/failure.dart';
 
 /// Repository interface for handling authentication-related operations.
 /// Provides methods for user registration, verification, and password management.
