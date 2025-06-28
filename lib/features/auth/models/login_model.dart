@@ -1,52 +1,82 @@
-import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:json_annotation/json_annotation.dart';
 
-part 'login_model.freezed.dart';
 part 'login_model.g.dart';
 
-@freezed
-class AuthResponse with _$AuthResponse {
-  const factory AuthResponse({
-    required bool error,
-    required String message,
-    required AuthData data,
-  }) = _AuthResponse;
+@JsonSerializable()
+class LoginResponse {
+  final bool error;
+  final String message;
+  final AuthData data;
 
-  factory AuthResponse.fromJson(Map<String, dynamic> json) =>
-      _$AuthResponseFromJson(json);
+  const LoginResponse({
+    required this.error,
+    required this.message,
+    required this.data,
+  });
+
+  factory LoginResponse.fromJson(Map<String, dynamic> json) =>
+      _$LoginResponseFromJson(json);
+
+  Map<String, dynamic> toJson() => _$LoginResponseToJson(this);
 }
 
-@freezed
-class AuthData with _$AuthData {
-  const factory AuthData({required UserData data, required String token}) =
-      _AuthData;
+@JsonSerializable()
+class AuthData {
+  final UserData data;
+  final String token;
+
+  const AuthData({required this.data, required this.token});
 
   factory AuthData.fromJson(Map<String, dynamic> json) =>
       _$AuthDataFromJson(json);
+
+  Map<String, dynamic> toJson() => _$AuthDataToJson(this);
 }
 
-@freezed
-class UserData with _$UserData {
-  const factory UserData({
-    @JsonKey(name: '_id') required String id,
-    required String firstName,
-    required String lastName,
-    required String email,
-    String? profilePicture,
-    required bool isEmailVerified,
-    required int tokenVersion,
-    required bool signupCompleted,
-    required String username,
-    required String userType,
-    bool? isAdminDefaultPassword,
-    required bool isDeactivated,
-    required String createdAt,
-    required String updatedAt,
-    @JsonKey(name: '__v') required int version,
-    required String password,
-  }) = _UserData;
+@JsonSerializable()
+class UserData {
+  @JsonKey(name: '_id')
+  final String id;
+  final String? firstName;
+  final String? lastName;
+  final String? email;
+  final String? profilePicture;
+  final bool? isEmailVerified;
+  final int? tokenVersion;
+  final bool? signupCompleted;
+  final String? username;
+  final String? userType;
+  final bool? isAdminDefaultPassword;
+  final bool? isDeactivated;
+  final String? createdAt;
+  final String? updatedAt;
+  @JsonKey(name: '__v')
+  final int? version;
+  final String? password;
+
+  const UserData({
+    required this.id,
+    this.firstName,
+    this.lastName,
+    this.email,
+    this.profilePicture,
+    this.isEmailVerified,
+    this.tokenVersion,
+    this.signupCompleted,
+    this.username,
+    this.userType,
+    this.isAdminDefaultPassword,
+    this.isDeactivated,
+    this.createdAt,
+    this.updatedAt,
+    this.version,
+    this.password,
+  });
 
   factory UserData.fromJson(Map<String, dynamic> json) =>
       _$UserDataFromJson(json);
+
+  Map<String, dynamic> toJson() => _$UserDataToJson(this);
 }
 
 // {

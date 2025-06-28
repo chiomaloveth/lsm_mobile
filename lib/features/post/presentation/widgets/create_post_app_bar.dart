@@ -2,13 +2,22 @@
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lsm_app/core/utils/enums.dart';
 import 'package:lsm_app/core/utils/extensions.dart';
+import 'package:lsm_app/features/post/provider/post_provider.dart';
 import 'package:lsm_app/shared/styles/text_style.dart';
+import 'package:talker/talker.dart';
 
-AppBar createPostAppBar(BuildContext context, GlobalKey menuKey) {
+AppBar createPostAppBar(
+  BuildContext context,
+  GlobalKey menuKey,
+  WidgetRef ref,
+) {
   ValueNotifier<String> categoryValue = ValueNotifier('');
+  final category = ref.watch(postProvider).categories;
   return AppBar(
     backgroundColor: Colors.transparent,
     forceMaterialTransparency: true,
@@ -42,19 +51,23 @@ AppBar createPostAppBar(BuildContext context, GlobalKey menuKey) {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 items:
-                    category
-                        .map(
-                          (e) => _buildMenuItem(
-                            context,
-                            icon: null,
-                            label: e,
-                            color: context.colorScheme.onSecondary,
-                            onTap: () {
-                              categoryValue.value = e;
-                            },
-                          ),
-                        )
-                        .toList(),
+                    category != null
+                        ? category
+                            .map(
+                              (e) => _buildMenuItem(
+                                context,
+                                icon: null,
+                                label: e.title,
+                                color: context.colorScheme.onSecondary,
+                                category: category.map((e) => e.title).toList(),
+                                onTap: () {
+                                  categoryValue.value = e.title;
+                                  ref.read(postProvider).category = e;
+                                },
+                              ),
+                            )
+                            .toList()
+                        : [],
               );
             },
             child: Container(
@@ -67,8 +80,11 @@ AppBar createPostAppBar(BuildContext context, GlobalKey menuKey) {
                 children: [
                   TextRegular(
                     categoryValue.value.isEmpty
-                        ? 'Select Category'
-                        : categoryValue.value,
+                        ? ref.watch(postProvider).state == LoadingState.loading
+                            ? 'Loading...'
+                            : 'Select Category'
+                        : categoryValue.value[0].toUpperCase() +
+                            categoryValue.value.substring(1),
                     color:
                         categoryValue.value.isNotEmpty
                             ? context.colorScheme.onSecondary
@@ -99,6 +115,7 @@ PopupMenuItem _buildMenuItem(
   required String label,
   required Color? color,
   required VoidCallback onTap,
+  required List<String> category,
 }) {
   return PopupMenuItem(
     onTap: onTap,
@@ -109,7 +126,10 @@ PopupMenuItem _buildMenuItem(
           children: [
             if (icon != null) Icon(icon, color: color, size: 20),
             12.horizontalSpace,
-            TextRegular(label, style: TextStyle(color: color)),
+            TextRegular(
+              label[0].toUpperCase() + label.substring(1),
+              style: TextStyle(color: color),
+            ),
           ],
         ).padSymmetric(horizontal: 16),
         8.verticalSpace,
@@ -122,14 +142,3 @@ PopupMenuItem _buildMenuItem(
     ),
   );
 }
-
-final category = [
-  "Addiction",
-  "Anxiety",
-  "Marriage",
-  "Love",
-  "Depression",
-  "Hate",
-  "Life",
-  "Loneliness",
-];

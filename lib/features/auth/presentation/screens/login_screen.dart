@@ -1,29 +1,30 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lsm_app/core/constants/spacing.dart';
 import 'package:lsm_app/core/utils/extensions.dart';
 import 'package:lsm_app/core/utils/validations.dart';
+import 'package:lsm_app/features/auth/presentation/provider/auth_provider.dart';
 import 'package:lsm_app/features/auth/presentation/screens/forget_password/forget_password_screen.dart';
 import 'package:lsm_app/features/auth/presentation/screens/register_screen.dart';
 import 'package:lsm_app/features/auth/presentation/widgets/google_button.dart';
 import 'package:lsm_app/features/auth/presentation/widgets/privacy_terms_widget.dart';
-import 'package:lsm_app/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:lsm_app/shared/styles/text_style.dart';
 import 'package:lsm_app/shared/widgets/app_button.dart';
 import 'package:lsm_app/shared/widgets/app_input_field.dart';
 
-class LoginScreen extends StatefulWidget {
+class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
   static const String routeName = '/login-screen';
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _LoginScreenState extends ConsumerState<LoginScreen> {
   final formKey = GlobalKey<FormState>();
 
   final emailController = TextEditingController();
@@ -58,10 +59,7 @@ class _LoginScreenState extends State<LoginScreen> {
               controller: emailController,
               validator: AppValidations.validatedEmail,
               hintText: 'Enter email',
-              suffix: Icon(
-                Icons.remove_red_eye,
-                color: context.colorScheme.onPrimary,
-              ),
+              maxLines: 1,
             ),
             10.verticalSpace,
             AppField(
@@ -69,6 +67,7 @@ class _LoginScreenState extends State<LoginScreen> {
               controller: passwordController,
               validator: AppValidations.validatePassword,
               hintText: 'Enter password',
+              maxLines: 1,
               obscure: isPasswordVisible,
               suffix: Icon(
                 Icons.remove_red_eye,
@@ -95,7 +94,13 @@ class _LoginScreenState extends State<LoginScreen> {
               title: 'Continue',
               onTap: () {
                 if (!formKey.currentState!.validate()) return;
-                context.go(DashboardScreen.routeName);
+                ref
+                    .read(authProvider.notifier)
+                    .login(
+                      context,
+                      email: emailController.text,
+                      password: passwordController.text,
+                    );
               },
             ),
             14.verticalSpace,

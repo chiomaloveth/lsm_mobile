@@ -1,6 +1,7 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
@@ -10,18 +11,28 @@ import 'package:lsm_app/core/constants/svgs.dart';
 import 'package:lsm_app/core/utils/extensions.dart';
 import 'package:lsm_app/features/home/presentation/widgets/thread_card.dart';
 import 'package:lsm_app/features/notification/presentation/screens/notification_screen.dart';
+import 'package:lsm_app/features/post/provider/post_provider.dart';
 import 'package:lsm_app/shared/styles/text_style.dart';
+import 'package:lsm_app/shared/widgets/app_button.dart';
+import 'package:talker/talker.dart';
 
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    ref.read(postProvider.notifier).getFeeds(context);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final posts = ref.watch(postProvider).posts;
     return Scaffold(
       appBar: AppBar(
         leadingWidth: 80.sp,
@@ -60,72 +71,68 @@ class _HomeScreenState extends State<HomeScreen> {
             height: 1,
             color: context.colorScheme.secondary.withOpacity(0.2),
           ),
-          Expanded(
-            child: ListView.builder(
-              itemCount: 5,
-              itemBuilder:
-                  (context, index) => Column(
-                    children: [
-                      ThreadCard(
-                        username: '@chosenone',
-                        name: 'Chosen',
-                        content:
-                            "I've been battling depression for years. Therapy changed my life. If you're thinking about it, take that step. You’re worth it!",
-                        imageUrl:
-                            'https://images.pexels.com/photos/31517134/pexels-photo-31517134/free-photo-of-black-and-white-portrait-with-shadow-pattern.jpeg?auto=compress&cs=tinysrgb&w=600&lazy=load',
-                      ).padSymmetric(horizontal: 10.sp, vertical: 10.sp),
-                      Container(
-                        width: double.infinity,
-                        height: 1,
-                        color: context.colorScheme.secondary.withOpacity(0.2),
-                      ),
-                      ThreadCard(
-                        username: '@chosenone',
-                        name: 'Chosen',
-                        content:
-                            "I've been battling depression for years. Therapy changed my life. If you're thinking about it, take that step. You’re worth it!",
-                      ).padSymmetric(horizontal: 10.sp, vertical: 10.sp),
-                      Container(
-                        width: double.infinity,
-                        height: 1,
-                        color: context.colorScheme.secondary.withOpacity(0.2),
-                      ),
-                      if (4 < 5) ...[
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 10.w,
-                            vertical: 8.h,
-                          ),
-                          width: double.infinity,
-                          decoration: BoxDecoration(
-                            color: AppColors.kGreyContainer,
-                            borderRadius: BorderRadius.circular(12.r),
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: TextRegular(
-                                  'Thank you for your feedback! We’ll review this post to keep LSM a safe space',
-                                ),
-                              ),
-                              12.horizontalSpace,
-                              TextRegular(
-                                'Undo',
-                                color: context.colorScheme.primary,
-                              ),
-                            ],
-                          ),
-                        ).padSymmetric(horizontal: 10.w, vertical: 8.h),
+          if (posts.isNotEmpty)
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: () async {
+                  await ref.read(postProvider.notifier).getFeeds(context);
+                  Talker().info('Posts: ${posts.toString()}');
+                },
+                child: ListView.builder(
+                  itemCount: posts.length,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  itemBuilder: (context, index) {
+                    final post = posts[index];
+                    return Column(
+                      children: [
+                        ThreadCard(
+                          post: post,
+                          username: /*posts[index].author.*/ '@chosenone',
+                          name: post.author?.firstName ?? 'Chosen',
+                          content: post.content ?? 'Hello world',
+                          // "I've been battling depression for years. Therapy changed my life. If you're thinking about it, take that step. You’re worth it!",
+                          imageUrl: post.imageUrl,
+                          // 'https://images.pexels.com/photos/31517134/pexels-photo-31517134/free-photo-of-black-and-white-portrait-with-shadow-pattern.jpeg?auto=compress&cs=tinysrgb&w=600&lazy=load',
+                        ).padSymmetric(horizontal: 10.sp, vertical: 10.sp),
                         Container(
                           width: double.infinity,
                           height: 1,
                           color: context.colorScheme.secondary.withOpacity(0.2),
                         ),
                       ],
-                    ],
+                    );
+                  },
+                ),
+              ),
+            )
+          else
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  TextHeader(
+                    'Oops!, nothing here',
+                    fontSize: 20.sp,
+                    fontWeight: FontWeight.w700,
                   ),
+                  TextRegular(
+                    'There’s nothing to see here at the moment, check\nback in a few minutes',
+                    textAlign: TextAlign.center,
+                    color: context.colorScheme.onSecondary.withOpacity(0.5),
+                  ),
+                  SizedBox(width: double.infinity),
+                  SizedBox(height: 20.sp),
+                  CustomButton(
+                    title: 'Refresh',
+                    width: 150.sp,
+                    onTap: () {
+                      ref.read(postProvider.notifier).getFeeds(context);
+                    },
+                  ),
+                ],
+              ),
             ),
-          ),
         ],
       ),
     );

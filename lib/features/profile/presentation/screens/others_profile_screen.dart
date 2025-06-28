@@ -2,22 +2,47 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lsm_app/core/utils/extensions.dart';
+import 'package:lsm_app/features/post/models/post_feeds.dart';
+import 'package:lsm_app/features/post/provider/post_provider.dart';
+import 'package:lsm_app/features/profile/presentation/provider/profile_provider.dart';
 import 'package:lsm_app/features/profile/presentation/widgets/post_tabs.dart';
 import 'package:lsm_app/features/profile/presentation/widgets/profile_top_card.dart';
 import 'package:lsm_app/shared/styles/text_style.dart';
 import 'package:lsm_app/shared/widgets/app_button.dart';
 
-class OthersProfileScreen extends StatelessWidget {
-  OthersProfileScreen({super.key, required this.isFollowing});
+class OthersProfileScreen extends ConsumerStatefulWidget {
+  const OthersProfileScreen({super.key, this.userId});
   static const String routeName = '/others_profile_screen';
-  final bool isFollowing;
+  // final bool isFollowing;
+  // final Author? author;
+  final String? userId;
 
+  @override
+  ConsumerState<OthersProfileScreen> createState() =>
+      _OthersProfileScreenState();
+}
+
+class _OthersProfileScreenState extends ConsumerState<OthersProfileScreen> {
   final GlobalKey menuKey = GlobalKey();
+  bool isFollowing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    isFollowing =
+        ref.read(profileProvider).viewUserStats?.data?.isFollowing ?? false;
+    ref
+        .read(profileProvider.notifier)
+        .getUserStats(context, id: widget.userId ?? '', isCurrentUser: false);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final userStats = ref.watch(profileProvider);
+    final userData = userStats.viewUserStats?.data;
     return Scaffold(
       body: Stack(
         children: [
@@ -88,6 +113,7 @@ class OthersProfileScreen extends StatelessWidget {
                             label: 'Share Profile',
                             color: context.colorScheme.onSecondary,
                             onTap: () {},
+                            isFirst: true,
                           ),
                           _buildMenuItem(
                             context,
@@ -107,17 +133,48 @@ class OthersProfileScreen extends StatelessWidget {
                   ),
                 ],
               ).padSymmetric(horizontal: 14),
-              ProfileTopCard(showGetVerified: false),
+              ProfileTopCard(showGetVerified: false, userId: userData?.id),
               12.verticalSpace,
-              if (isFollowing)
+              if (isFollowing == true)
                 CustomButton(
                   title: 'Unfollow',
-                  onTap: () {},
+                  onTap: () async {
+                    // setState(() {
+                    //   isFollowing = false;
+                    // });
+                    final value = await ref
+                        .read(postProvider.notifier)
+                        .followUser(
+                          context,
+                          userData?.id ?? '',
+                          userStats.viewUserStats?.data?.isFollowing ?? false,
+                        );
+                    if (value) {
+                      setState(() {
+                        isFollowing = false;
+                      });
+                    }
+                  },
                   bgColor: context.colorScheme.onSecondary.withOpacity(0.1),
                   textColor: context.colorScheme.onSecondary,
                 )
               else
-                CustomButton(title: 'Follow', onTap: () {}),
+                CustomButton(
+                  title: 'Follow',
+                  onTap: () async {
+                    // setState(() {
+                    //   isFollowing = true;
+                    // });
+                    final value = await ref
+                        .read(postProvider.notifier)
+                        .followUser(context, userData?.id ?? '', false);
+                    if (value) {
+                      setState(() {
+                        isFollowing = true;
+                      });
+                    }
+                  },
+                ),
               20.verticalSpace,
               Align(
                 alignment: Alignment.centerLeft,
@@ -129,7 +186,7 @@ class OthersProfileScreen extends StatelessWidget {
                 ),
               ).padSymmetric(horizontal: 14),
               Divider(color: context.colorScheme.onSecondary.withOpacity(0.05)),
-              PostsTab(showPadding: true),
+              PostsTab(showPadding: true, userId: userData?.id ?? ''),
             ],
           ).padOnly(top: 0.05.sh),
         ],
@@ -144,10 +201,11 @@ class OthersProfileScreen extends StatelessWidget {
     required Color? color,
     required VoidCallback onTap,
     bool isLast = false,
+    bool isFirst = false,
   }) {
     return PopupMenuItem(
       onTap: onTap,
-      padding: EdgeInsets.symmetric(horizontal: 0, vertical: 10),
+      padding: EdgeInsets.symmetric(horizontal: 0, vertical: 0),
       child: Column(
         children: [
           Row(
@@ -157,6 +215,7 @@ class OthersProfileScreen extends StatelessWidget {
               TextRegular(label, style: TextStyle(color: color)),
             ],
           ).padSymmetric(horizontal: 16),
+          // if (isFirst) 4.verticalSpace,
           8.verticalSpace,
           if (!isLast)
             Divider(

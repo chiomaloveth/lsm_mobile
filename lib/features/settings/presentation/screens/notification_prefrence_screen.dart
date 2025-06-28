@@ -84,12 +84,17 @@ class NotificationPrefrenceTile extends StatelessWidget {
         ),
 
         const Spacer(),
-        Switch.adaptive(
-          value: isSelected,
-          onChanged: onChanged,
-          activeColor: context.colorScheme.primary,
-          activeTrackColor: context.colorScheme.primary.withOpacity(0.2),
-          inactiveTrackColor: context.colorScheme.onSecondary.withOpacity(0.2),
+        Transform.scale(
+          scale: 0.8,
+          child: Switch.adaptive(
+            value: isSelected,
+            onChanged: onChanged,
+            activeColor: context.colorScheme.primary,
+            activeTrackColor: context.colorScheme.primary.withOpacity(0.2),
+            inactiveTrackColor: context.colorScheme.onSecondary.withOpacity(
+              0.2,
+            ),
+          ),
         ),
       ],
     );

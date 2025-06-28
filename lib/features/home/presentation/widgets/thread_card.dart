@@ -2,16 +2,20 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lsm_app/core/constants/colors.dart';
 import 'package:lsm_app/core/utils/extensions.dart';
+import 'package:lsm_app/features/auth/presentation/provider/auth_provider.dart';
 import 'package:lsm_app/features/home/presentation/screens/report_screen.dart';
 import 'package:lsm_app/features/home/presentation/widgets/thread_buttom_option.dart';
+import 'package:lsm_app/features/post/models/post_feeds.dart';
 import 'package:lsm_app/features/profile/presentation/screens/others_profile_screen.dart';
 import 'package:lsm_app/shared/styles/text_style.dart';
 import 'package:lsm_app/shared/widgets/app_image.dart';
+import 'package:talker/talker.dart';
 
-class ThreadCard extends StatefulWidget {
+class ThreadCard extends ConsumerStatefulWidget {
   const ThreadCard({
     super.key,
     required this.username,
@@ -19,6 +23,8 @@ class ThreadCard extends StatefulWidget {
     required this.content,
     this.imageUrl,
     this.isSaved = false,
+    this.post,
+    // this.currentUser,
   });
 
   final String username;
@@ -26,16 +32,18 @@ class ThreadCard extends StatefulWidget {
   final String content;
   final String? imageUrl;
   final bool isSaved;
-
+  final Post? post;
+  // final bool? currentUser;
   @override
-  State<ThreadCard> createState() => _ThreadCardState();
+  ConsumerState<ThreadCard> createState() => _ThreadCardState();
 }
 
-class _ThreadCardState extends State<ThreadCard> {
+class _ThreadCardState extends ConsumerState<ThreadCard> {
   final GlobalKey _menuKey = GlobalKey();
 
   @override
   Widget build(BuildContext context) {
+    final currentUser = ref.watch(authProvider);
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -49,13 +57,25 @@ class _ThreadCardState extends State<ThreadCard> {
               children: [
                 AppCachedImage(
                   imageUrl:
+                      widget.post?.author?.profilePicture ??
                       'https://images.pexels.com/photos/31517134/pexels-photo-31517134/free-photo-of-black-and-white-portrait-with-shadow-pattern.jpeg?auto=compress&cs=tinysrgb&w=600&lazy=load',
                   width: 40.sp,
                   height: 40.sp,
                   shape: BoxShape.circle,
                 ).onTap(
                   onTap: () {
-                    context.push(OthersProfileScreen.routeName, extra: false);
+                    if (widget.post?.author?.id.contains(
+                          currentUser.userData?.id ?? '',
+                        ) ??
+                        false) {
+                      return;
+                    }
+                    context.push(
+                      OthersProfileScreen.routeName,
+                      extra:
+                          // 'isFollowing': widget.post?. ?? false,
+                          widget.post?.author,
+                    );
                   },
                 ),
                 Expanded(
@@ -79,6 +99,7 @@ class _ThreadCardState extends State<ThreadCard> {
                         ),
                         child: AppCachedImage(
                           imageUrl:
+                              widget.post?.author?.profilePicture ??
                               'https://images.pexels.com/photos/31517134/pexels-photo-31517134/free-photo-of-black-and-white-portrait-with-shadow-pattern.jpeg?auto=compress&cs=tinysrgb&w=600&lazy=load',
                           width: 20.sp,
                           height: 20.sp,
@@ -98,6 +119,7 @@ class _ThreadCardState extends State<ThreadCard> {
                           ),
                           child: AppCachedImage(
                             imageUrl:
+                                widget.post?.author?.profilePicture ??
                                 'https://images.pexels.com/photos/31517134/pexels-photo-31517134/free-photo-of-black-and-white-portrait-with-shadow-pattern.jpeg?auto=compress&cs=tinysrgb&w=600&lazy=load',
                             width: 20.sp,
                             height: 20.sp,
@@ -127,6 +149,21 @@ class _ThreadCardState extends State<ThreadCard> {
                           widget.name,
                           fontWeight: FontWeight.w700,
                           fontSize: 16,
+                        ).onTap(
+                          onTap: () {
+                            if (widget.post?.author?.id.contains(
+                                  currentUser.userData?.id ?? '',
+                                ) ??
+                                false) {
+                              return;
+                            }
+                            context.push(
+                              OthersProfileScreen.routeName,
+                              extra:
+                                  // 'isFollowing': widget.post?. ?? false,
+                                  widget.post?.author,
+                            );
+                          },
                         ),
                         Row(
                           children: [
@@ -139,10 +176,25 @@ class _ThreadCardState extends State<ThreadCard> {
                               radius: 2.r,
                               backgroundColor: context.colorScheme.onSecondary
                                   .withOpacity(0.5),
+                            ).onTap(
+                              onTap: () {
+                                if (widget.post?.author?.id.contains(
+                                      currentUser.userData?.id ?? '',
+                                    ) ??
+                                    false) {
+                                  return;
+                                }
+                                context.push(
+                                  OthersProfileScreen.routeName,
+                                  extra:
+                                      // 'isFollowing': widget.post?. ?? false,
+                                      widget.post?.author,
+                                );
+                              },
                             ),
                             5.horizontalSpace,
                             TextRegular(
-                              '#loneliness',
+                              '#${widget.post?.category?.title ?? ''}',
                               color: context.colorScheme.onSecondary
                                   .withOpacity(0.5),
                             ),
@@ -154,7 +206,7 @@ class _ThreadCardState extends State<ThreadCard> {
                     Row(
                       children: [
                         TextRegular(
-                          '3d',
+                          widget.post?.createdAt?.toRelativeTime() ?? '',
                           color: context.colorScheme.onSecondary.withOpacity(
                             0.5,
                           ),
@@ -163,6 +215,13 @@ class _ThreadCardState extends State<ThreadCard> {
                         InkWell(
                           key: _menuKey,
                           onTap: () {
+                            Talker().info(
+                              'currentUser: ${currentUser.userData?.id}',
+                            );
+                            Talker().info('post: ${widget.post?.author?.id}');
+                            Talker().info(
+                              'post: ${currentUser.userData?.id.contains(widget.post?.author?.id ?? '')}',
+                            );
                             final RenderBox renderBox =
                                 _menuKey.currentContext!.findRenderObject()
                                     as RenderBox;
@@ -182,13 +241,18 @@ class _ThreadCardState extends State<ThreadCard> {
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               items: [
-                                _buildMenuItem(
-                                  context,
-                                  icon: Icons.thumb_down_alt_outlined,
-                                  label: 'Not interested',
-                                  color: context.colorScheme.onSecondary,
-                                  onTap: () {},
-                                ),
+                                if (!(currentUser.userData?.id.contains(
+                                      widget.post?.author?.id ?? '',
+                                    ) ??
+                                    false))
+                                  _buildMenuItem(
+                                    context,
+                                    icon: Icons.thumb_down_alt_outlined,
+                                    label: 'Not interested',
+                                    color: context.colorScheme.onSecondary,
+                                    onTap: () {},
+                                  ),
+
                                 _buildMenuItem(
                                   context,
                                   icon: Icons.link,
@@ -196,23 +260,42 @@ class _ThreadCardState extends State<ThreadCard> {
                                   color: context.colorScheme.onSecondary,
                                   onTap: () {},
                                 ),
-                                _buildMenuItem(
-                                  context,
-                                  icon: Icons.flag_outlined,
-                                  label: 'Report post',
-                                  color: AppColors.kYellow,
-                                  onTap: () {
-                                    context.push(ReportScreen.routeName);
-                                  },
-                                ),
-                                _buildMenuItem(
-                                  context,
-                                  isLast: false,
-                                  icon: Icons.block,
-                                  label: 'Block user',
-                                  color: context.colorScheme.error,
-                                  onTap: () {},
-                                ),
+                                if (!(currentUser.userData?.id.contains(
+                                      widget.post?.author?.id ?? '',
+                                    ) ??
+                                    false))
+                                  _buildMenuItem(
+                                    context,
+                                    icon: Icons.flag_outlined,
+                                    label: 'Report post',
+                                    color: AppColors.kYellow,
+                                    onTap: () {
+                                      context.push(ReportScreen.routeName);
+                                    },
+                                  ),
+                                if (!(currentUser.userData?.id.contains(
+                                      widget.post?.author?.id ?? '',
+                                    ) ??
+                                    false))
+                                  _buildMenuItem(
+                                    context,
+                                    isLast: false,
+                                    icon: Icons.block,
+                                    label: 'Block user',
+                                    color: context.colorScheme.error,
+                                    onTap: () {},
+                                  ),
+                                if ((currentUser.userData?.id.contains(
+                                      widget.post?.author?.id ?? '',
+                                    ) ??
+                                    false))
+                                  _buildMenuItem(
+                                    context,
+                                    icon: Icons.delete,
+                                    label: 'Delete post',
+                                    color: context.colorScheme.error,
+                                    onTap: () {},
+                                  ),
                               ],
                             );
                           },
@@ -241,11 +324,12 @@ class _ThreadCardState extends State<ThreadCard> {
                   ),
                 6.verticalSpace,
                 ThreadBottomOptions(
-                  likesCount: 2,
-                  commentsCount: 15,
-                  savesCount: 5,
+                  // likesCount: 2,
+                  // commentsCount: 15,
+                  // savesCount: 5,
                   isLike: false,
                   isSave: widget.isSaved,
+                  post: widget.post,
                 ),
               ],
             ),
@@ -275,7 +359,7 @@ class _ThreadCardState extends State<ThreadCard> {
               TextRegular(label, style: TextStyle(color: color)),
             ],
           ).padSymmetric(horizontal: 16),
-          4.verticalSpace,
+          // 4.verticalSpace,
           if (isLast)
             Divider(
               color: context.colorScheme.onSecondary.withOpacity(0.05),

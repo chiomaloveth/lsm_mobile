@@ -3,51 +3,51 @@ import 'package:lsm_app/core/utils/extensions.dart';
 import 'package:lsm_app/shared/styles/text_style.dart';
 
 class SettingTopBar extends StatelessWidget {
-  SettingTopBar({super.key, required this.onTap});
+  const SettingTopBar({
+    super.key,
+    required this.onTap,
+    required this.selectedTab,
+  });
 
   final Function(int) onTap;
+  final int selectedTab;
 
-  final ValueNotifier<int> _selectedTab = ValueNotifier(0);
+  // final ValueNotifier<int> _selectedTab = ValueNotifier(0);
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder(
-      valueListenable: _selectedTab,
-      builder: (context, value, child) {
-        return Row(
-          children: [
-            _buildSettingButton(
-              context,
-              label: 'Settings',
-              isActive: _selectedTab.value == 0,
-              onTap: () {
-                _selectedTab.value = 0;
-                onTap(0);
-              },
-            ),
-            //Post
-            _buildSettingButton(
-              context,
-              label: 'Posts',
-              isActive: _selectedTab.value == 1,
-              onTap: () {
-                _selectedTab.value = 1;
-                onTap(1);
-              },
-            ),
-            //Saved
-            _buildSettingButton(
-              context,
-              label: 'Saved',
-              isActive: _selectedTab.value == 2,
-              onTap: () {
-                _selectedTab.value = 2;
-                onTap(2);
-              },
-            ),
-          ],
-        );
-      },
+    return Row(
+      children: [
+        _buildSettingButton(
+          context,
+          label: 'Settings',
+          isActive: selectedTab == 0,
+          onTap: () {
+            // selectedTab = 0;
+            onTap(0);
+          },
+        ),
+        //Post
+        _buildSettingButton(
+          context,
+          label: 'Posts',
+          isActive: selectedTab == 1,
+          onTap: () {
+            // _selectedTab.value = 1;
+            onTap(1);
+          },
+        ),
+        //Saved
+        _buildSettingButton(
+          context,
+          label: 'Saved',
+          isActive: selectedTab == 2,
+          onTap: () {
+            // _selectedTab.value = 2;
+            onTap(2);
+          },
+        ),
+      ],
     );
   }
 

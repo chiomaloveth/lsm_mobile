@@ -1,35 +1,43 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lsm_app/core/utils/extensions.dart';
+import 'package:lsm_app/features/auth/presentation/provider/auth_provider.dart';
 import 'package:lsm_app/features/home/presentation/widgets/thread_buttom_option.dart';
+import 'package:lsm_app/features/post/models/comments.dart';
+import 'package:lsm_app/features/post/models/post_feeds.dart';
 import 'package:lsm_app/shared/styles/text_style.dart';
 import 'package:lsm_app/shared/widgets/app_image.dart';
 
-class CommentCard extends StatefulWidget {
+class CommentCard extends ConsumerStatefulWidget {
   const CommentCard({
     super.key,
     required this.username,
     required this.name,
     required this.content,
     this.imageUrl,
+    required this.post,
+    required this.comment,
   });
 
   final String username;
   final String name;
   final String content;
   final String? imageUrl;
-
+  final Post? post;
+  final Comment comment;
   @override
-  State<CommentCard> createState() => _CommentCardState();
+  ConsumerState<CommentCard> createState() => _CommentCardState();
 }
 
-class _CommentCardState extends State<CommentCard> {
+class _CommentCardState extends ConsumerState<CommentCard> {
   final GlobalKey _menuKey = GlobalKey();
 
   @override
   Widget build(BuildContext context) {
+    final currentUser = ref.watch(authProvider).userData;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -65,10 +73,10 @@ class _CommentCardState extends State<CommentCard> {
                           .withOpacity(0.5),
                     ),
                     5.horizontalSpace,
-                    TextRegular(
-                      '#loneliness',
-                      color: context.colorScheme.onSecondary.withOpacity(0.5),
-                    ),
+                    // TextRegular(
+                    //   '#loneliness',
+                    //   color: context.colorScheme.onSecondary.withOpacity(0.5),
+                    // ),
                   ],
                 ),
               ],
@@ -107,13 +115,16 @@ class _CommentCardState extends State<CommentCard> {
                           color: context.colorScheme.onSecondary,
                           onTap: () {},
                         ),
-
-                        _buildMenuItem(
-                          icon: Icons.delete_outlined,
-                          label: 'Delete reply',
-                          color: context.colorScheme.error,
-                          onTap: () {},
-                        ),
+                        if ((currentUser?.id.contains(
+                              widget.post?.author?.id ?? '',
+                            ) ??
+                            false))
+                          _buildMenuItem(
+                            icon: Icons.delete_outlined,
+                            label: 'Delete reply',
+                            color: context.colorScheme.error,
+                            onTap: () {},
+                          ),
                       ],
                     );
                   },
@@ -142,12 +153,13 @@ class _CommentCardState extends State<CommentCard> {
           ),
         6.verticalSpace,
         ThreadBottomOptions(
-          likesCount: 2,
-          commentsCount: 15,
-          savesCount: 5,
-          isLike: true,
-          isSave: true,
+          // likesCount: widget.comment.likesCount,
+          // commentsCount: 0,
+          // savesCount: widget.comment.savesCount,
+          isLike: widget.comment.isLiked,
+          isSave: widget.comment.isSaved,
           isComment: true,
+          comment: widget.comment,
         ),
       ],
     );

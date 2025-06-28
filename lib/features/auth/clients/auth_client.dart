@@ -18,7 +18,7 @@ abstract class AuthClient {
   /// [body] should contain the user's email address.
   /// Returns a [Future] with [HttpResponse] containing void.
   @POST("/auth/register")
-  Future<HttpResponse<void>> register(
+  Future<HttpResponse> register(
     @Body() Map<String, dynamic> body, //user email
   );
 
@@ -27,16 +27,17 @@ abstract class AuthClient {
   /// [body] should contain the user's email and the OTP code.
   /// Returns a [Future] with [HttpResponse] containing void.
   @POST("/auth/verify-otp")
-  Future<HttpResponse<void>> verifyOtp(
+  Future<HttpResponse> verifyOtp(
     @Body() Map<String, dynamic> body, //user email, otp
   );
 
   /// Sets the user's details after successful OTP verification.
   ///
   /// [body] should contain the user's first name and last name.
+  /// [token] is the user's token.
   /// Returns a [Future] with [HttpResponse] containing void.
   @PUT("/auth/set-user-details")
-  Future<HttpResponse<void>> setUserDetails(
+  Future<HttpResponse> setUserDetails(
     @Body() Map<String, dynamic> body, //first name, last name,
   );
 
@@ -45,7 +46,7 @@ abstract class AuthClient {
   /// [body] should contain the user's password and confirm password.
   /// Returns a [Future] with [HttpResponse] containing void.
   @PUT("/auth/set-password")
-  Future<HttpResponse<void>> setPassword(
+  Future<HttpResponse> setPassword(
     @Body() Map<String, dynamic> body, //password, confirm password
   );
 
@@ -54,7 +55,7 @@ abstract class AuthClient {
   /// [body] should contain the user's username.
   /// Returns a [Future] with [HttpResponse] containing void.
   @PUT("/auth/set-username")
-  Future<HttpResponse<void>> setUsername(
+  Future<HttpResponse> setUsername(
     @Body() Map<String, dynamic> body, //username
   );
 
@@ -63,7 +64,7 @@ abstract class AuthClient {
   /// [body] should contain the user's email and password.
   /// Returns a [Future] with [HttpResponse] containing void.
   @POST("/auth/login")
-  Future<HttpResponse<void>> login(
+  Future<HttpResponse> login(
     @Body() Map<String, dynamic> body, //user email, password
   );
 
@@ -72,7 +73,7 @@ abstract class AuthClient {
   /// [body] should contain the user's email address.
   /// Returns a [Future] with [HttpResponse] containing void.
   @POST("/auth/forgot-password")
-  Future<HttpResponse<void>> forgotPassword(
+  Future<HttpResponse> forgotPassword(
     @Body() Map<String, dynamic> body, //user email
   );
 
@@ -81,7 +82,7 @@ abstract class AuthClient {
   /// [body] should contain the user's email and the OTP code.
   /// Returns a [Future] with [HttpResponse] containing void.
   @POST("/auth/verify-forgot-password-otp")
-  Future<HttpResponse<void>> verifyForgotPasswordOtp(
+  Future<HttpResponse> verifyForgotPasswordOtp(
     @Body() Map<String, dynamic> body, //user email, otp
   );
 
@@ -90,7 +91,7 @@ abstract class AuthClient {
   /// [body] should contain the user's new password and confirm password.
   /// Returns a [Future] with [HttpResponse] containing void.
   @POST("/auth/reset-password")
-  Future<HttpResponse<void>> resetPassword(
+  Future<HttpResponse> resetPassword(
     @Body() Map<String, dynamic> body, //password, confirm password
   );
 }

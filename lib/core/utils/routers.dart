@@ -8,6 +8,7 @@ import 'package:lsm_app/features/auth/presentation/screens/register_name_screen.
 import 'package:lsm_app/features/auth/presentation/screens/register_password_screen.dart';
 import 'package:lsm_app/features/auth/presentation/screens/register_screen.dart';
 import 'package:lsm_app/features/auth/presentation/screens/register_second_screen.dart';
+import 'package:lsm_app/features/auth/presentation/screens/register_success_screen.dart';
 import 'package:lsm_app/features/auth/presentation/screens/register_username_screen.dart';
 import 'package:lsm_app/features/chat/presentations/screen/chat_screen.dart';
 import 'package:lsm_app/features/dashboard/presentation/screens/build_your_network_screen.dart';
@@ -17,6 +18,7 @@ import 'package:lsm_app/features/home/presentation/screens/report_screen.dart';
 import 'package:lsm_app/features/notification/presentation/screens/notification_screen.dart';
 import 'package:lsm_app/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:lsm_app/features/onboarding/presentation/splash_screen.dart';
+import 'package:lsm_app/features/post/models/post_feeds.dart';
 import 'package:lsm_app/features/post/presentation/screens/create_post_screen.dart';
 import 'package:lsm_app/features/profile/presentation/screens/counsellors_profile_screen.dart';
 import 'package:lsm_app/features/profile/presentation/screens/edit_profile_screen.dart';
@@ -37,7 +39,13 @@ import 'package:lsm_app/features/settings/presentation/screens/report_a_problem_
 import 'package:talker/talker.dart';
 
 class AppRouter {
+  static final GlobalKey<NavigatorState> _navigatorKey =
+      GlobalKey<NavigatorState>();
+
+  static GlobalKey<NavigatorState> get navigatorKey => _navigatorKey;
+
   static GoRouter routers = GoRouter(
+    navigatorKey: _navigatorKey,
     observers: [RouteObserverService()],
     routes: [
       GoRoute(path: "/", builder: (context, state) => SplashScreen()),
@@ -53,7 +61,10 @@ class AppRouter {
       ),
       GoRoute(
         path: RegisterConfirmationScreen.routeName,
-        builder: (context, state) => RegisterConfirmationScreen(),
+        builder: (context, state) {
+          final email = state.extra as String;
+          return RegisterConfirmationScreen(email: email);
+        },
       ),
       GoRoute(
         path: RegisterNameScreen.routeName,
@@ -79,11 +90,19 @@ class AppRouter {
       ),
       GoRoute(
         path: ForgotPasswordConfirmationScreen.routeName,
-        builder: (context, state) => const ForgotPasswordConfirmationScreen(),
+        builder: (context, state) {
+          final email = state.extra as String;
+          return ForgotPasswordConfirmationScreen(email: email);
+        },
       ),
       GoRoute(
         path: ForgotPasswordResetPasswordScreen.routeName,
         builder: (context, state) => const ForgotPasswordResetPasswordScreen(),
+      ),
+
+      GoRoute(
+        path: RegisterSuccessScreen.routeName,
+        builder: (context, state) => const RegisterSuccessScreen(),
       ),
 
       //Network
@@ -143,8 +162,8 @@ class AppRouter {
       GoRoute(
         path: OthersProfileScreen.routeName,
         builder: (context, state) {
-          final model = state.extra as bool;
-          return OthersProfileScreen(isFollowing: model);
+          final userId = state.extra as String;
+          return OthersProfileScreen(userId: userId);
         },
       ),
       GoRoute(

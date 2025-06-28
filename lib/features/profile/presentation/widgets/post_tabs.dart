@@ -1,33 +1,122 @@
 // ignore_for_file: deprecated_member_use
 
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lsm_app/core/utils/extensions.dart';
 import 'package:lsm_app/features/home/presentation/widgets/thread_card.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lsm_app/features/post/presentation/screens/create_post_screen.dart';
+import 'package:lsm_app/features/post/provider/post_provider.dart';
+import 'package:lsm_app/shared/styles/text_style.dart';
+import 'package:lsm_app/shared/widgets/app_button.dart';
+import 'package:talker/talker.dart';
 
-class PostsTab extends StatelessWidget {
-  const PostsTab({super.key, this.showPadding = false});
+class PostsTab extends ConsumerStatefulWidget {
+  const PostsTab({super.key, this.showPadding = false, this.userId});
   final bool showPadding;
+  final String? userId;
+
+  @override
+  ConsumerState<PostsTab> createState() => _PostsTabState();
+}
+
+class _PostsTabState extends ConsumerState<PostsTab> {
+  @override
+  void initState() {
+    super.initState();
+    Talker().info(widget.userId.toString());
+    if (widget.userId == null) {
+      ref
+          .read(postProvider.notifier)
+          .getCurrentUserPosts(context, limit: 10, page: 1);
+    } else {
+      ref
+          .read(postProvider.notifier)
+          .getOtherUserPosts(
+            context,
+            limit: 10,
+            page: 1,
+            userId: widget.userId!,
+          );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final posts =
+        widget.userId == null
+            ? ref.watch(postProvider).currentUserPosts?.data ?? []
+            : ref.watch(postProvider).otherUserPosts?.data ?? [];
     return Expanded(
-      child: ListView.builder(
-        padding: EdgeInsets.only(top: 0),
-        itemCount: 10,
-        itemBuilder: (context, index) {
-          return Column(
-            children: [
-              ThreadCard(
-                username: '@username',
-                name: 'John Doe',
-                content:
-                    'There are days when getting out of bed feels like an uphill battle. It\'s as if I\'m submerged in my own thoughts, much like @johnboyega. Is anyone else experiencing this? ',
+      child:
+          posts.isEmpty
+              ? Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  TextHeader(
+                    'Oops!, nothing here',
+                    fontSize: 20.sp,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  TextRegular(
+                    'There’s nothing to see here at the moment, \ncreate a post to get started',
+                    textAlign: TextAlign.center,
+                    color: context.colorScheme.onSecondary.withOpacity(0.5),
+                  ),
+                  SizedBox(width: double.infinity),
+                  SizedBox(height: 20.sp),
+                  CustomButton(
+                    title: 'Create Post',
+                    width: 150.sp,
+                    onTap: () {
+                      context.push(CreatePostScreen.routeName);
+                    },
+                  ),
+                ],
+              )
+              : RefreshIndicator(
+                onRefresh: () async {
+                  if (widget.userId == null) {
+                    ref
+                        .read(postProvider.notifier)
+                        .getCurrentUserPosts(context, limit: 10, page: 1);
+                  } else {
+                    ref
+                        .read(postProvider.notifier)
+                        .getOtherUserPosts(
+                          context,
+                          limit: 10,
+                          page: 1,
+                          userId: widget.userId!,
+                        );
+                  }
+                },
+                child: ListView.builder(
+                  padding: EdgeInsets.only(top: 0),
+                  itemCount: posts.length,
+                  itemBuilder: (context, index) {
+                    return Column(
+                      children: [
+                        ThreadCard(
+                          username: posts[index].author?.firstName ?? '',
+                          name: posts[index].author?.firstName ?? '',
+                          content: posts[index].content ?? '',
+                          post: posts[index],
+                        ),
+                        Divider(
+                          color: context.colorScheme.onSecondary.withOpacity(
+                            0.05,
+                          ),
+                        ),
+                      ],
+                    ).padSymmetric(horizontal: widget.showPadding ? 14 : 0);
+                  },
+                ),
               ),
-              Divider(color: context.colorScheme.onSecondary.withOpacity(0.05)),
-            ],
-          ).padSymmetric(horizontal: showPadding ? 14 : 0);
-        },
-      ),
     );
   }
 }

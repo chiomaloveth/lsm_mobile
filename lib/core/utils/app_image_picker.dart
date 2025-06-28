@@ -5,11 +5,11 @@ import 'package:talker/talker.dart';
 
 class AppImagePicker {
   //TODO return single image file
-  Future<File> pickImage() async {
+  Future<XFile> pickImage() async {
     try {
       final image = await ImagePicker().pickImage(source: ImageSource.gallery);
-      if (image == null) return File('');
-      return File(image.path);
+      if (image == null) return XFile('');
+      return XFile(image.path);
     } catch (e) {
       Talker().error(e.toString());
       rethrow;

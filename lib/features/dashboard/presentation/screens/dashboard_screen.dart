@@ -26,25 +26,30 @@ class DashboardScreen extends ConsumerStatefulWidget {
 }
 
 class _DashboardScreenState extends ConsumerState<DashboardScreen> {
-  final pageController = PageController(initialPage: 0);
+  // final pageController = PageController(initialPage: 0);
 
-  @override
-  void dispose() {
-    pageController.dispose();
-    super.dispose();
-  }
+  // @override
+  // void dispose() {
+  //   pageController.dispose();
+  //   super.dispose();
+  // }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Stack(
         children: [
-          PageView.builder(
-            controller: pageController,
-            physics: NeverScrollableScrollPhysics(),
-            itemBuilder: (context, index) => pages[index].padOnly(bottom: 60.h),
-            itemCount: pages.length,
+          // PageView.builder(
+          //   controller: pageController,
+          //   physics: NeverScrollableScrollPhysics(),
+          //   itemBuilder:
+          //       (context, index) =>
+          IndexedStack(
+            index: ref.watch(dashboardProvider),
+            children: pages.map((e) => e.padOnly(bottom: 60.h)).toList(),
           ),
+          // itemCount: pages.length,
+          // ),
 
           // ).padOnly(bottom: 60.h),
           Align(
@@ -57,7 +62,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 currentIndex: ref.watch(dashboardProvider),
                 onTap: (index) {
                   ref.read(dashboardProvider.notifier).changeIndex(index);
-                  pageController.jumpToPage(ref.watch(dashboardProvider));
+                  // pageController.jumpToPage(ref.watch(dashboardProvider));
                   setState(() {});
                 },
                 items: [
@@ -95,13 +100,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     ),
                     onTap: () async {
                       context.push(CreatePostScreen.routeName);
-                      await Future.delayed(Duration(minutes: 1), () {});
+                      // await Future.delayed(Duration(minutes: 1), () {});
                       ref.read(dashboardProvider.notifier).changeIndex(0);
-                      pageController.jumpToPage(
-                        ref.watch(dashboardProvider),
-                        // duration: Duration(milliseconds: 500),
-                        // curve: Curves.easeIn,
-                      );
+                      // pageController.jumpToPage(
+                      // ref.watch(dashboardProvider),
+                      // duration: Duration(milliseconds: 500),
+                      // curve: Curves.easeIn,
+                      // );
                     },
                   ),
                   BottomButton(

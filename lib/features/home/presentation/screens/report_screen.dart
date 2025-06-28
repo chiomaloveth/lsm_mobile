@@ -1,23 +1,24 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:go_router/go_router.dart';
+import 'package:lsm_app/core/utils/custom_snack_bar.dart';
 import 'package:lsm_app/core/utils/extensions.dart';
 import 'package:lsm_app/shared/styles/text_style.dart';
 import 'package:lsm_app/shared/widgets/app_button.dart';
 import 'package:lsm_app/shared/widgets/custom_appbar.dart';
 
-class ReportScreen extends StatefulWidget {
+class ReportScreen extends ConsumerStatefulWidget {
   const ReportScreen({super.key});
 
   static const String routeName = '/report-screen';
 
   @override
-  State<ReportScreen> createState() => _ReportScreenState();
+  ConsumerState<ReportScreen> createState() => _ReportScreenState();
 }
 
-class _ReportScreenState extends State<ReportScreen> {
+class _ReportScreenState extends ConsumerState<ReportScreen> {
   List<ReportCardModel> reportOptions = [
     ReportCardModel(title: '🔞 Hate Speech or Harassment', isSelected: false),
     ReportCardModel(title: '🚫 Violence or Threats', isSelected: false),
@@ -42,7 +43,7 @@ class _ReportScreenState extends State<ReportScreen> {
   /*******  513101ee-4d29-4b85-a390-8a11634480ed  *******/
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: customAppBar(context, title: 'Report Screen'),
+      appBar: customAppBar(context, title: 'Report post'),
       body: Column(
         children: [
           Container(
@@ -84,8 +85,16 @@ class _ReportScreenState extends State<ReportScreen> {
                 const Spacer(),
                 CustomButton(
                   title: 'Continue',
-                  onTap: () {
-                    context.pop();
+                  onTap: () async {
+                    if (reportCardModel == null) {
+                      showCustomSnackBar(
+                        context,
+                        message: 'Please select a reason',
+                      );
+                      return;
+                    }
+
+                    // context.pop();
                   },
                   activeButton: reportCardModel != null,
                 ),
@@ -122,7 +131,6 @@ class ReportCard extends StatelessWidget {
             Checkbox(
               value: isSelected,
               onChanged: onChanged,
-
               checkColor: context.colorScheme.surface,
               materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
               side: BorderSide(

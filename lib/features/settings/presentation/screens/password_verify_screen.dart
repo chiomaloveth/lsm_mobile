@@ -40,7 +40,7 @@ class _UpdatePasswordVerifyScreenState
                 ),
                 30.verticalSpace,
 
-                PinInputField(),
+                PinInputField(controller: TextEditingController()),
                 TextRegular('Resend', color: context.colorScheme.primary),
                 Spacer(),
                 CustomButton(

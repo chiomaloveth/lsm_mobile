@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lsm_app/core/utils/routers.dart';
 import 'package:lsm_app/shared/styles/theme_data.dart';
@@ -19,6 +20,7 @@ class App extends StatelessWidget {
               debugShowCheckedModeBanner: false,
               theme: AppThemeData.lightTheme(),
               routerConfig: AppRouter.routers,
+              builder: EasyLoading.init(),
             ),
       ),
     );

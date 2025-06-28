@@ -61,6 +61,14 @@ class CustomButton extends StatelessWidget {
                 fontWeight: FontWeight.w500,
                 color: textColor ?? context.colorScheme.surface,
               ),
-    ).onTap(onTap: activeButton ? onTap : () {});
+    ).onTap(
+      onTap:
+          activeButton
+              ? () {
+                FocusScope.of(context).unfocus();
+                onTap?.call();
+              }
+              : () {},
+    );
   }
 }

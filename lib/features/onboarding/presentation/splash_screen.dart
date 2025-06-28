@@ -1,25 +1,39 @@
+// ignore_for_file: use_build_context_synchronously
+
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lsm_app/core/constants/images.dart';
 import 'package:lsm_app/core/utils/extensions.dart';
+import 'package:lsm_app/features/auth/presentation/provider/auth_provider.dart';
+import 'package:lsm_app/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:lsm_app/features/onboarding/presentation/onboarding_screen.dart';
 
-class SplashScreen extends StatefulWidget {
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
   static const routeName = '/';
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
+class _SplashScreenState extends ConsumerState<SplashScreen> {
   @override
   void initState() {
-    Future.delayed(Duration(seconds: 2), () {
-      context.go(OnboardingScreen.routeName);
+    WidgetsBinding.instance.addPostFrameCallback((timeStamp) async {
+      await ref.read(authProvider.notifier).getUserData();
+      final auth = ref.watch(authProvider);
+      Future.delayed(Duration(seconds: 2), () {
+        if (auth.userData == null && auth.token == null) {
+          context.go(OnboardingScreen.routeName);
+        } else {
+          context.go(DashboardScreen.routeName);
+        }
+      });
     });
+
     super.initState();
   }
 

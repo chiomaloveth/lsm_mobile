@@ -151,28 +151,27 @@ class TherapistProfileScreen extends StatelessWidget {
                       onPressed: () {},
                     ),
                   ),
-                  Expanded(
-                    child: OutlinedButton(
-                      style: OutlinedButton.styleFrom(
-                        backgroundColor: context.colorScheme.primary,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10.r),
-                        ),
-                        minimumSize: Size(0.45.sw, 40.h),
-                      ),
-                      child: TextRegular(
-                        'Follow',
-                        style: context.textTheme.bodyLarge?.copyWith(
-                          color: context.colorScheme.surface,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      onPressed: () {
-                        // context.push(EditProfileScreen.routeName);
-                      },
-                    ),
-                  ),
                 ],
+              ).padSymmetric(horizontal: 14),
+              12.verticalSpace,
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: context.colorScheme.primary,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10.r),
+                  ),
+                  minimumSize: Size(1.sw, 40.h),
+                ),
+                child: TextRegular(
+                  'Follow',
+                  style: context.textTheme.bodyLarge?.copyWith(
+                    color: context.colorScheme.surface,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                onPressed: () {
+                  // context.push(EditProfileScreen.routeName);
+                },
               ).padSymmetric(horizontal: 14),
               20.verticalSpace,
               Align(

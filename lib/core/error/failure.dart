@@ -1,36 +1,51 @@
-import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:json_annotation/json_annotation.dart';
 
-part 'failure.freezed.dart';
 part 'failure.g.dart';
 
-/// Base class for all failures in the application
-@freezed
-class Failure with _$Failure {
-  /// API related failures
-  const factory Failure.api({
+@JsonSerializable()
+class Failure {
+  final bool error;
+  final String type;
+  final String message;
+
+  const Failure({
+    required this.error,
+    required this.type,
+    required this.message,
+  });
+
+  factory Failure.api({
     required bool error,
     required String type,
     required String message,
-  }) = ApiFailure;
+  }) {
+    return Failure(error: error, type: type, message: message);
+  }
 
-  /// Network related failures
-  const factory Failure.network({required String message}) = NetworkFailure;
+  factory Failure.network({required String message}) {
+    return Failure(error: true, type: 'NetworkError', message: message);
+  }
 
-  /// Cache related failures
-  const factory Failure.cache({required String message}) = CacheFailure;
+  factory Failure.cache({required String message}) {
+    return Failure(error: true, type: 'CacheError', message: message);
+  }
 
-  /// Authentication related failures
-  const factory Failure.auth({required String message}) = AuthFailure;
+  factory Failure.auth({required String message}) {
+    return Failure(error: true, type: 'AuthError', message: message);
+  }
 
-  /// Validation related failures
-  const factory Failure.validation({required String message}) =
-      ValidationFailure;
+  factory Failure.validation({required String message}) {
+    return Failure(error: true, type: 'ValidationError', message: message);
+  }
 
-  /// Unknown failures
-  const factory Failure.unknown({required String message}) = UnknownFailure;
+  factory Failure.unknown({required String message}) {
+    return Failure(error: true, type: 'UnknownError', message: message);
+  }
 
   factory Failure.fromJson(Map<String, dynamic> json) =>
       _$FailureFromJson(json);
+
+  Map<String, dynamic> toJson() => _$FailureToJson(this);
 }
 
 /// Extension to create Failure objects from different error types

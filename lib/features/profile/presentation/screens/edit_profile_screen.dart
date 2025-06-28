@@ -1,34 +1,56 @@
 // ignore_for_file: deprecated_member_use
 
+import 'dart:io';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:lsm_app/core/constants/svgs.dart';
+import 'package:lsm_app/core/service/provider/upload_provider.dart';
+import 'package:lsm_app/core/utils/app_image_picker.dart';
 import 'package:lsm_app/core/utils/extensions.dart';
+import 'package:lsm_app/features/auth/presentation/provider/auth_provider.dart';
 import 'package:lsm_app/shared/styles/text_style.dart';
 import 'package:lsm_app/shared/widgets/app_button.dart';
 import 'package:lsm_app/shared/widgets/app_image.dart';
 import 'package:lsm_app/shared/widgets/app_input_field.dart';
 
-class EditProfileScreen extends StatefulWidget {
+class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({super.key});
 
   static const String routeName = '/edit-profile';
 
   @override
-  State<EditProfileScreen> createState() => _EditProfileScreenState();
+  ConsumerState<EditProfileScreen> createState() => _EditProfileScreenState();
 }
 
-class _EditProfileScreenState extends State<EditProfileScreen> {
-  final nameController = TextEditingController(text: 'John Doe');
-  final userNameController = TextEditingController(text: 'johndoe');
-  final emailController = TextEditingController(text: 'nKu3o@example.com');
+class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
+  final firstNameController = TextEditingController();
+  final lastNameController = TextEditingController();
+  final userNameController = TextEditingController();
+  final emailController = TextEditingController();
   final countryController = TextEditingController();
 
   @override
+  void initState() {
+    firstNameController.text = ref.read(authProvider).userData?.firstName ?? '';
+    lastNameController.text = ref.read(authProvider).userData?.lastName ?? '';
+    userNameController.text = ref.read(authProvider).userData?.username ?? '';
+    emailController.text = ref.read(authProvider).userData?.email ?? '';
+    // countryController.text = ref.read(authProvider).userData?.country ?? '';
+    super.initState();
+  }
+
+  XFile? image;
+
+  @override
   Widget build(BuildContext context) {
+    final user = ref.watch(authProvider);
+    // final imageUrl = File(image?.path ?? '');
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -52,11 +74,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   18.verticalSpace,
                   Stack(
                     children: [
-                      AppCachedImage(
-                        imageUrl:
-                            'https://images.pexels.com/photos/31517134/pexels-photo-31517134/free-photo-of-black-and-white-portrait-with-shadow-pattern.jpeg?auto=compress&cs=tinysrgb&w=600&lazy=load',
-                        shape: BoxShape.circle,
-                      ),
+                      if (image == null)
+                        AppCachedImage(
+                          imageUrl: user.userData?.profilePicture ?? '',
+                          // 'https://images.pexels.com/photos/31517134/pexels-photo-31517134/free-photo-of-black-and-white-portrait-with-shadow-pattern.jpeg?auto=compress&cs=tinysrgb&w=600&lazy=load',
+                          shape: BoxShape.circle,
+                        )
+                      else
+                        AppFileImage(imageFile: image!, shape: BoxShape.circle),
                       Positioned(
                         bottom: 0,
                         right: 0,
@@ -72,15 +97,32 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             width: 16,
                             fit: BoxFit.cover,
                           ),
+                        ).onTap(
+                          onTap: () async {
+                            final val = await AppImagePicker().pickImage();
+                            setState(() {
+                              image = val;
+                            });
+                            if (image == null) return;
+                            await ref
+                                .read(uploadProvider.notifier)
+                                .uploadImage(image!);
+                          },
                         ),
                       ),
                     ],
                   ),
                   18.verticalSpace,
                   AppField(
-                    controller: nameController,
+                    controller: firstNameController,
                     title: 'Name',
                     hintText: 'Enter name',
+                  ),
+                  18.verticalSpace,
+                  AppField(
+                    controller: lastNameController,
+                    title: 'Last Name',
+                    hintText: 'Enter last name',
                   ),
                   18.verticalSpace,
                   AppField(

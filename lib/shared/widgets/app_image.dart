@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:glassmorphism_widgets/glassmorphism_widgets.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:lsm_app/core/utils/extensions.dart';
 
 class AppCachedImage extends StatelessWidget {
@@ -49,6 +50,7 @@ class AppCachedImage extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: borderRadius,
               shape: shape ?? BoxShape.rectangle,
+              color: context.colorScheme.onSecondary.withOpacity(0.2),
             ),
             child: Icon(Icons.error, color: context.colorScheme.error),
           ),
@@ -79,7 +81,7 @@ class AppFileImage extends StatelessWidget {
     this.child,
     this.fit,
   });
-  final File imageFile;
+  final XFile imageFile;
   final double? height;
   final double? width;
   final BoxShape? shape;
@@ -89,11 +91,12 @@ class AppFileImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final file = File(imageFile.path);
     return Container(
       width: width ?? 100,
       height: height ?? 100,
       decoration: BoxDecoration(
-        image: DecorationImage(image: FileImage(imageFile), fit: BoxFit.cover),
+        image: DecorationImage(image: FileImage(file), fit: BoxFit.cover),
         borderRadius: borderRadius,
         shape: shape ?? BoxShape.rectangle,
       ),

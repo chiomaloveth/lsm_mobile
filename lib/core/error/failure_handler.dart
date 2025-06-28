@@ -1,28 +1,29 @@
+import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:lsm_app/core/error/failure.dart';
 
 class FailureHandler {
   /// Handles exceptions and converts them to appropriate [Failure] objects
-  static Failure handleException(dynamic error) {
-    if (error is DioException) {
-      return _handleDioException(error);
+  static Either<Failure, T> handleException<T>(dynamic e) {
+    if (e is DioException) {
+      return Left(_handleDioException(e));
     }
 
-    if (error is FormatException) {
-      return FailureExtension.validationError('Invalid data format');
+    if (e is FormatException) {
+      return Left(FailureExtension.validationError('Invalid data format'));
     }
 
-    if (error is TypeError) {
-      return FailureExtension.validationError('Type mismatch error');
+    if (e is TypeError) {
+      return Left(FailureExtension.validationError('Type mismatch error'));
     }
 
     // Handle API error response
-    if (error is Map<String, dynamic> && error.containsKey('error')) {
-      return FailureExtension.fromApiError(error);
+    if (e is Map<String, dynamic> && e.containsKey('error')) {
+      return Left(FailureExtension.fromApiError(e));
     }
 
     // Default case for unknown errors
-    return FailureExtension.unknownError(error.toString());
+    return Left(FailureExtension.unknownError(e.toString()));
   }
 
   /// Handles DioException and converts it to appropriate [Failure]

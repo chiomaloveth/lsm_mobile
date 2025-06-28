@@ -8,6 +8,7 @@ import 'package:lsm_app/core/constants/svgs.dart';
 import 'package:lsm_app/core/utils/extensions.dart';
 import 'package:lsm_app/features/dashboard/presentation/widget/network_card.dart';
 import 'package:lsm_app/features/explore/presentation/screens/trending_posts_screen.dart';
+import 'package:lsm_app/features/explore/presentation/screens/widgets/people_view.dart';
 import 'package:lsm_app/features/profile/presentation/screens/counsellors_profile_screen.dart';
 import 'package:lsm_app/features/profile/presentation/screens/therapist_profile_screen.dart';
 import 'package:lsm_app/shared/styles/text_style.dart';
@@ -88,7 +89,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   itemBuilder: (context, index) {
                     bool isSelected = selectedName.value == topList[index];
                     return Container(
-                          height: 30.sp,
+                          // height: 30.sp,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(12.r),
@@ -101,11 +102,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
                           child: TextRegular(
                             topList[index],
                             fontWeight: FontWeight.w500,
+                            textAlign: TextAlign.center,
                             color:
                                 isSelected
                                     ? context.colorScheme.surface
                                     : context.colorScheme.onSecondary,
-                          ).padSymmetric(horizontal: 16.sp, vertical: 8.sp),
+                          ).padSymmetric(horizontal: 16.sp),
                         )
                         .onTap(
                           onTap: () {
@@ -194,45 +196,6 @@ class TrendingView extends StatelessWidget {
             },
           );
         },
-      ),
-    );
-  }
-}
-
-class PeopleView extends StatelessWidget {
-  const PeopleView({
-    super.key,
-    this.isTherapist = false,
-    this.isCounsellor = false,
-    this.onTap,
-  });
-
-  final bool isTherapist;
-  final bool isCounsellor;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: ListView.builder(
-        itemCount: 10,
-        itemBuilder:
-            (_, index) => Column(
-              children: [
-                NetworkCard(
-                  isTherapist: isTherapist,
-                  isCounsellor: isCounsellor,
-                  name: 'John Doe',
-                  username: '@johndoe',
-                  isFollowing: false,
-                ).onTap(onTap: onTap).padOnly(bottom: 5),
-                Container(
-                  width: double.infinity,
-                  height: 1,
-                  color: context.colorScheme.secondary.withOpacity(0.2),
-                ),
-              ],
-            ),
       ),
     );
   }

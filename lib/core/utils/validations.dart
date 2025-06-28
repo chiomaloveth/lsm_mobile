@@ -76,6 +76,19 @@ class AppValidations {
     return result;
   }
 
+  static String? validateOtp(String? value) {
+    String? result;
+    if (value != null && value.trim().isEmpty) {
+      result = "OTP can't be empty";
+    } else if (value != null && value.length != 6) {
+      result = "Invalid OTP";
+    } else {
+      result = null;
+    }
+
+    return result;
+  }
+
   // static String? validateAmount(String? value,
   //     {required double amount, String label = "Name"}) {
   //   String? result;

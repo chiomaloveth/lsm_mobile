@@ -1,20 +1,21 @@
-import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:json_annotation/json_annotation.dart';
 import 'package:lsm_app/features/auth/models/login_model.dart';
 
-part 'auth_model.freezed.dart';
 part 'auth_model.g.dart';
 
-@freezed
-class AuthModel with _$AuthModel {
-  const factory AuthModel({
-    required bool error,
-    required String message,
-    required UserData data,
-    required String token,
-  }) = _AuthModel;
+@JsonSerializable()
+class AuthModel {
+  final bool error;
+  final String? message;
+  final UserData? data;
+  final String? token;
+
+  const AuthModel({required this.error, this.message, this.data, this.token});
 
   factory AuthModel.fromJson(Map<String, dynamic> json) =>
       _$AuthModelFromJson(json);
+
+  Map<String, dynamic> toJson() => _$AuthModelToJson(this);
 }
 
 

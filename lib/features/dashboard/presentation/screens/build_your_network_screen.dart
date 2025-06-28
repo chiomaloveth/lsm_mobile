@@ -1,21 +1,46 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lsm_app/core/constants/fonts.dart';
 import 'package:lsm_app/core/constants/images.dart';
+import 'package:lsm_app/core/utils/custom_snack_bar.dart';
 import 'package:lsm_app/core/utils/extensions.dart';
 import 'package:lsm_app/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:lsm_app/features/dashboard/presentation/widget/network_card.dart';
+import 'package:lsm_app/features/post/provider/post_provider.dart';
 import 'package:lsm_app/shared/styles/text_style.dart';
 import 'package:lsm_app/shared/widgets/app_button.dart';
 import 'package:lsm_app/shared/widgets/app_image.dart';
+import 'package:talker/talker.dart';
 
-class BuildYourNetworkScreen extends StatelessWidget {
+class BuildYourNetworkScreen extends ConsumerStatefulWidget {
   const BuildYourNetworkScreen({super.key});
 
   static const String routeName = '/build-your-network';
+
+  @override
+  ConsumerState<BuildYourNetworkScreen> createState() =>
+      _BuildYourNetworkScreenState();
+}
+
+class _BuildYourNetworkScreenState
+    extends ConsumerState<BuildYourNetworkScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await ref.read(postProvider.notifier).getPopularUsers(context);
+      _isFollowing = List.filled(
+        ref.read(postProvider).popularUsers?.data.length ?? 0,
+        false,
+      );
+    });
+  }
+
+  List<bool> _isFollowing = [];
 
   @override
   Widget build(BuildContext context) {
@@ -134,27 +159,56 @@ class BuildYourNetworkScreen extends StatelessWidget {
           ),
           Expanded(
             child: ListView.builder(
-              itemCount: 10,
-              itemBuilder:
-                  (_, index) => Column(
-                    children: [
-                      NetworkCard(
-                        name: 'John Doe',
-                        username: '@johndoe',
-                        isFollowing: false,
-                      ).padOnly(bottom: 5),
-                      Container(
-                        width: double.infinity,
-                        height: 1,
-                        color: context.colorScheme.secondary.withOpacity(0.2),
-                      ),
-                    ],
-                  ),
+              itemCount: ref.watch(postProvider).popularUsers?.data.length ?? 0,
+              itemBuilder: (_, index) {
+                final user = ref.watch(postProvider).popularUsers?.data[index];
+                Talker().debug(_isFollowing);
+                return Column(
+                  children: [
+                    NetworkCard(
+                      name: user?.firstName ?? '',
+                      username: user?.username ?? '',
+                      photo: user?.profilePicture ?? '',
+                      isFollowing: _isFollowing[index],
+                      isTherapist: user?.userType == 'therapist',
+                      isCounsellor: user?.userType == 'counsellor',
+                      user: user,
+                      callback: () async {
+                        setState(() {
+                          _isFollowing[index] = !_isFollowing[index];
+                        });
+                        final isFollowing = await ref
+                            .read(postProvider.notifier)
+                            .followUser(
+                              context,
+                              user?.id ?? '',
+                              !_isFollowing[index],
+                            );
+                        setState(() {
+                          _isFollowing[index] = isFollowing;
+                        });
+                      },
+                    ).padOnly(bottom: 5),
+                    Container(
+                      width: double.infinity,
+                      height: 1,
+                      color: context.colorScheme.secondary.withOpacity(0.2),
+                    ),
+                  ],
+                );
+              },
             ),
           ),
           CustomButton(
             title: 'Continue',
             onTap: () {
+              if (_isFollowing.where((element) => true).length < 5) {
+                showCustomSnackBar(
+                  context,
+                  message: 'Please follow at least 5 people to continue',
+                );
+                return;
+              }
               context.pushReplacement(DashboardScreen.routeName);
             },
           ).padOnly(top: 10),

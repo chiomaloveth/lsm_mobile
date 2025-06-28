@@ -1,21 +1,29 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lsm_app/core/constants/svgs.dart';
 import 'package:lsm_app/core/utils/extensions.dart';
+import 'package:lsm_app/features/auth/models/login_model.dart';
+import 'package:lsm_app/features/auth/presentation/provider/auth_provider.dart';
+import 'package:lsm_app/features/profile/presentation/screens/others_profile_screen.dart';
 import 'package:lsm_app/shared/styles/text_style.dart';
 import 'package:lsm_app/shared/widgets/app_image.dart';
 
-class NetworkCard extends StatelessWidget {
+class NetworkCard extends ConsumerWidget {
   const NetworkCard({
     super.key,
     required this.username,
     required this.name,
     required this.isFollowing,
+    this.user,
     this.isTherapist = false,
     this.isCounsellor = false,
+    this.photo,
+    this.callback,
   });
 
   final String username;
@@ -23,17 +31,34 @@ class NetworkCard extends StatelessWidget {
   final bool isFollowing;
   final bool isTherapist;
   final bool isCounsellor;
+  final String? photo;
+  final UserData? user;
+  final VoidCallback? callback;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final currentUser = ref.watch(authProvider).userData;
     return Row(
       children: [
         AppCachedImage(
           imageUrl:
+              photo ??
               "https://images.pexels.com/photos/30333759/pexels-photo-30333759/free-photo-of-thoughtful-woman-in-blue-dragons-hoodie-indoors.jpeg?auto=compress&cs=tinysrgb&w=600&lazy=load",
           shape: BoxShape.circle,
           width: 50.sp,
           height: 50.sp,
+        ).onTap(
+          onTap: () {
+            if (user?.id.contains(currentUser?.id ?? '') ?? false) {
+              return;
+            }
+            context.push(
+              OthersProfileScreen.routeName,
+              extra:
+                  // 'isFollowing': widget.post?. ?? false,
+                  user,
+            );
+          },
         ),
         12.horizontalSpace,
         Column(
@@ -49,7 +74,8 @@ class NetworkCard extends StatelessWidget {
                     color: context.colorScheme.onSecondary,
                   ),
                 ),
-                if (isTherapist || isCounsellor) ...[
+                if (user?.userType == 'therapist' ||
+                    user?.userType == 'counsellor') ...[
                   8.horizontalSpace,
                   SvgPicture.asset(AppSvgs.kVerifyTick),
                   4.horizontalSpace,
@@ -60,9 +86,9 @@ class NetworkCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(4.r),
                     ),
                     child: TextRegular(
-                      isTherapist
+                      user?.userType == 'therapist'
                           ? "Therapist"
-                          : isCounsellor
+                          : user?.userType == 'counsellor'
                           ? "Counsellor"
                           : "",
                       color: context.colorScheme.primary,
@@ -72,12 +98,24 @@ class NetworkCard extends StatelessWidget {
               ],
             ),
             TextRegular(
-              username,
+              "@$username",
               style: context.textTheme.bodyLarge?.copyWith(
                 color: context.colorScheme.onSecondary.withOpacity(0.5),
               ),
             ),
           ],
+        ).onTap(
+          onTap: () {
+            if (user?.id.contains(currentUser?.id ?? '') ?? false) {
+              return;
+            }
+            context.push(
+              OthersProfileScreen.routeName,
+              extra:
+                  // 'isFollowing': widget.post?. ?? false,
+                  user?.id ?? '',
+            );
+          },
         ),
         Spacer(),
         OutlinedButton(
@@ -90,13 +128,13 @@ class NetworkCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(10.r),
             ),
           ),
+          onPressed: callback,
           child: TextRegular(
             isFollowing ? "Following" : "Follow",
             style: context.textTheme.bodyLarge?.copyWith(
               color: context.colorScheme.surface,
             ),
           ),
-          onPressed: () {},
         ),
       ],
     ).padSymmetric(horizontal: 10.h, vertical: 10.h);

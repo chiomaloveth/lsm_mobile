@@ -1,9 +1,11 @@
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lsm_app/core/utils/extensions.dart';
+import 'package:lsm_app/features/auth/presentation/provider/auth_provider.dart';
 import 'package:lsm_app/features/settings/presentation/screens/blocked_users_list.dart';
 import 'package:lsm_app/features/settings/presentation/screens/contact_support_screen.dart';
 import 'package:lsm_app/features/settings/presentation/screens/delete_deactivate_account_screen.dart';
@@ -13,11 +15,11 @@ import 'package:lsm_app/features/settings/presentation/screens/password_verify_s
 import 'package:lsm_app/features/settings/presentation/screens/report_a_problem_screen.dart';
 import 'package:lsm_app/shared/styles/text_style.dart';
 
-class SettingsTab extends StatelessWidget {
+class SettingsTab extends ConsumerWidget {
   const SettingsTab({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Expanded(
       child: SingleChildScrollView(
         child: Column(
@@ -53,6 +55,16 @@ class SettingsTab extends StatelessWidget {
                   textRow(context, title: 'Deactivate or Delete account').onTap(
                     onTap: () {
                       context.push(DeleteDeactivateAccountScreen.routeName);
+                    },
+                  ),
+                  Divider(
+                    color: context.colorScheme.onSecondary.withOpacity(0.05),
+                  ),
+                  textRow(context, title: 'Logout').onTap(
+                    onTap: () async {
+                      await ref
+                          .read(authProvider.notifier)
+                          .logout(context, ref);
                     },
                   ),
                 ],
@@ -133,6 +145,7 @@ class SettingsTab extends StatelessWidget {
         Icon(
           Icons.arrow_forward_ios_outlined,
           weight: 10,
+          size: 16,
           // color: context.colorScheme.onSecondary.withOpacity(0.5),
         ),
       ],
