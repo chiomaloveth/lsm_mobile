@@ -108,10 +108,15 @@ class _PostClients implements PostClients {
   }
 
   @override
-  Future<HttpResponse<dynamic>> getFeeds(int limit, int page) async {
+  Future<HttpResponse<dynamic>> getFeeds(
+    int limit,
+    int page,
+    String token,
+  ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{r'limit': limit, r'page': page};
-    final _headers = <String, dynamic>{};
+    final _headers = <String, dynamic>{r'Authorization': token};
+    _headers.removeWhere((k, v) => v == null);
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<HttpResponse<dynamic>>(
       Options(method: 'GET', headers: _headers, extra: _extra)

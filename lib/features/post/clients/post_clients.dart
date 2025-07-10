@@ -54,6 +54,7 @@ abstract class PostClients {
   Future<HttpResponse> getFeeds(
     @Query("limit") int limit,
     @Query("page") int page,
+    @Header("Authorization") String token,
   );
 
   /// Get a single post

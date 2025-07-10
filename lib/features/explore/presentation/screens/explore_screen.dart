@@ -10,6 +10,7 @@ import 'package:lsm_app/features/dashboard/presentation/widget/network_card.dart
 import 'package:lsm_app/features/explore/presentation/screens/trending_posts_screen.dart';
 import 'package:lsm_app/features/explore/presentation/screens/widgets/people_view.dart';
 import 'package:lsm_app/features/profile/presentation/screens/counsellors_profile_screen.dart';
+import 'package:lsm_app/features/profile/presentation/screens/others_profile_screen.dart';
 import 'package:lsm_app/features/profile/presentation/screens/therapist_profile_screen.dart';
 import 'package:lsm_app/shared/styles/text_style.dart';
 import 'package:lsm_app/shared/widgets/app_image.dart';
@@ -126,7 +127,13 @@ class _ExploreScreenState extends State<ExploreScreen> {
               if (selectedName.value == 'Trending')
                 TrendingView(trendingList: trendingList)
               else if (selectedName.value == 'People')
-                PeopleView()
+                PeopleView(
+                  isTherapist: false,
+                  isCounsellor: false,
+                  // onTap: () {
+                  //   context.push(OthersProfileScreen.routeName, extra: );
+                  // },
+                )
               else if (selectedName.value == 'Therapists')
                 PeopleView(
                   isTherapist: true,

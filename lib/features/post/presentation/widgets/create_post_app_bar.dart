@@ -9,7 +9,6 @@ import 'package:lsm_app/core/utils/enums.dart';
 import 'package:lsm_app/core/utils/extensions.dart';
 import 'package:lsm_app/features/post/provider/post_provider.dart';
 import 'package:lsm_app/shared/styles/text_style.dart';
-import 'package:talker/talker.dart';
 
 AppBar createPostAppBar(
   BuildContext context,

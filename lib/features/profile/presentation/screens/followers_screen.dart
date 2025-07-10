@@ -101,9 +101,9 @@ class _FollowersScreenState extends ConsumerState<FollowersScreen> {
                         NetworkCard(
                           isFollowing: false,
                           name:
-                              "${followers?.data[index].followingId.firstName} ${followers?.data[index].followingId.lastName}",
+                              "${followers?.data[index].followerId.firstName} ${followers?.data[index].followerId.lastName}",
                           username:
-                              followers?.data[index].followingId.username ?? '',
+                              followers?.data[index].followerId.username ?? '',
 
                           // user: followers?.data[index].followingId,
                         ),

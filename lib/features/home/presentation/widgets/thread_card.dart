@@ -13,7 +13,7 @@ import 'package:lsm_app/features/post/models/post_feeds.dart';
 import 'package:lsm_app/features/profile/presentation/screens/others_profile_screen.dart';
 import 'package:lsm_app/shared/styles/text_style.dart';
 import 'package:lsm_app/shared/widgets/app_image.dart';
-import 'package:talker/talker.dart';
+import 'package:logger/logger.dart';
 
 class ThreadCard extends ConsumerStatefulWidget {
   const ThreadCard({
@@ -74,7 +74,7 @@ class _ThreadCardState extends ConsumerState<ThreadCard> {
                       OthersProfileScreen.routeName,
                       extra:
                           // 'isFollowing': widget.post?. ?? false,
-                          widget.post?.author,
+                          widget.post?.author?.id ?? '',
                     );
                   },
                 ),
@@ -161,7 +161,7 @@ class _ThreadCardState extends ConsumerState<ThreadCard> {
                               OthersProfileScreen.routeName,
                               extra:
                                   // 'isFollowing': widget.post?. ?? false,
-                                  widget.post?.author,
+                                  widget.post?.author?.id ?? '',
                             );
                           },
                         ),
@@ -188,7 +188,7 @@ class _ThreadCardState extends ConsumerState<ThreadCard> {
                                   OthersProfileScreen.routeName,
                                   extra:
                                       // 'isFollowing': widget.post?. ?? false,
-                                      widget.post?.author,
+                                      widget.post?.author?.id ?? '',
                                 );
                               },
                             ),
@@ -215,11 +215,11 @@ class _ThreadCardState extends ConsumerState<ThreadCard> {
                         InkWell(
                           key: _menuKey,
                           onTap: () {
-                            Talker().info(
+                            Logger().i(
                               'currentUser: ${currentUser.userData?.id}',
                             );
-                            Talker().info('post: ${widget.post?.author?.id}');
-                            Talker().info(
+                            Logger().i('post: ${widget.post?.author?.id}');
+                            Logger().i(
                               'post: ${currentUser.userData?.id.contains(widget.post?.author?.id ?? '')}',
                             );
                             final RenderBox renderBox =
@@ -314,9 +314,9 @@ class _ThreadCardState extends ConsumerState<ThreadCard> {
                   overflow: TextOverflow.ellipsis,
                 ),
                 4.verticalSpace,
-                if (widget.imageUrl != null)
+                if (widget.post?.imageUrl != null)
                   AppCachedImage(
-                    imageUrl: widget.imageUrl!,
+                    imageUrl: widget.post?.imageUrl ?? '',
                     width: double.infinity,
                     height: 200.sp,
                     shape: BoxShape.rectangle,

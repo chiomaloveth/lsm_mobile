@@ -28,7 +28,7 @@ import 'package:lsm_app/features/dashboard/presentation/screens/dashboard_screen
 import 'package:lsm_app/features/onboarding/presentation/splash_screen.dart';
 import 'package:lsm_app/features/post/provider/post_provider.dart';
 import 'package:lsm_app/features/post/provider/post_state.dart';
-import 'package:talker/talker.dart';
+import 'package:logger/logger.dart';
 
 final authProvider = StateNotifierProvider<AuthProvider, AuthState>(
   (ref) => sl<AuthProvider>(),
@@ -52,7 +52,7 @@ class AuthProvider extends StateNotifier<AuthState> {
     // state = state.copyWith(loadingState: LoadingState.loading);
 
     EasyLoading.show(status: 'Loading...');
-    Talker().debug(email);
+    Logger().d(email);
     final result = await _authRepository.registerUser(email: email);
     EasyLoading.dismiss();
     // state = state.copyWith(loadingState: LoadingState.loaded);
@@ -179,11 +179,12 @@ class AuthProvider extends StateNotifier<AuthState> {
         showCustomSnackBar(context, message: failure.message);
       },
       (success) {
+        Logger().w('Setting token: ${success.data.token}');
         _localStorage.setString(
           key: StorageKeys.authToken,
           value: success.data.token,
         );
-        _localStorage.setString(
+        _localStorage.setObject(
           key: StorageKeys.userDetails,
           value: jsonEncode(success.data.data),
         );
@@ -283,12 +284,14 @@ class AuthProvider extends StateNotifier<AuthState> {
       );
       final token = await _localStorage.getString(key: StorageKeys.authToken);
       if (userData == null && token == null) return;
+      Logger().w('User data: ${userData.runtimeType}');
       state = state.copyWith(
-        userData: UserData.fromJson(userData as Map<String, dynamic>),
+        userData: UserData.fromJson(json.decode(userData)),
         token: token,
       );
+      Logger().w('User data: $userData');
     } catch (e) {
-      Talker().error(e.toString());
+      Logger().e(e.toString());
     }
   }
 

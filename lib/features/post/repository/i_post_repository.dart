@@ -16,14 +16,12 @@ import 'package:lsm_app/features/post/models/post_feeds.dart';
 import 'package:lsm_app/features/post/models/single_post_field.dart';
 import 'package:lsm_app/features/post/provider/post_state.dart';
 import 'package:lsm_app/features/post/repository/post_repository.dart';
-import 'package:talker/talker.dart';
+import 'package:logger/logger.dart';
 
 @LazySingleton(as: PostRepository)
 class IPostRepository extends PostRepository {
   IPostRepository(this._localStorage, this.dio) {
-    dio.interceptors.add(
-      LogInterceptor(logPrint: (object) => log(object.toString())),
-    );
+    Logger().d(dio.options.headers);
     _client = PostClients(dio);
   }
 
@@ -42,7 +40,7 @@ class IPostRepository extends PostRepository {
       final response = await _client.getPopularUsers();
       return Right(PopularUsers.fromJson(response.data));
     } catch (e, stackTrace) {
-      Talker().error('Error getting popular users', e, stackTrace);
+      Logger().e('Error getting popular users, $e', stackTrace: stackTrace);
       return FailureHandler.handleException(e);
     }
   }
@@ -70,7 +68,7 @@ class IPostRepository extends PostRepository {
 
       return const Right(unit);
     } catch (e, stackTrace) {
-      Talker().error('Error following user', e, stackTrace);
+      Logger().e('Error following user, $e', stackTrace: stackTrace);
       return FailureHandler.handleException(e);
     }
   }
@@ -88,7 +86,7 @@ class IPostRepository extends PostRepository {
       log(response.data.toString());
       return Right(PostCategories.fromJson(response.data));
     } catch (e, stackTrace) {
-      Talker().error('Error getting categories', e, stackTrace);
+      Logger().e('Error getting categories, $e', stackTrace: stackTrace);
       return FailureHandler.handleException(e);
     }
   }
@@ -136,7 +134,7 @@ class IPostRepository extends PostRepository {
 
       return const Right(unit);
     } catch (e, stackTrace) {
-      Talker().error('Error creating post', e, stackTrace);
+      Logger().e('Error creating post, $e', stackTrace: stackTrace);
       return FailureHandler.handleException(e);
     }
   }
@@ -145,15 +143,16 @@ class IPostRepository extends PostRepository {
   Future<Either<Failure, PostFeeds>> getFeeds(int limit, int page) async {
     try {
       final token = await _localStorage.getString(key: StorageKeys.authToken);
-
+      Logger().i('Fetchin feeds');
       if (token == null) {
         return Left(FailureExtension.unknownError('Token is empty'));
       }
+      Logger().d("Dio headers:${dio.options.headers}");
 
-      final response = await _client.getFeeds(limit, page);
+      final response = await _client.getFeeds(limit, page, "Bearer $token");
       return Right(PostFeeds.fromJson(response.data));
     } catch (e, stackTrace) {
-      Talker().error('Error getting feeds', e, stackTrace);
+      Logger().e('Error getting feeds, $e', stackTrace: stackTrace);
       return FailureHandler.handleException(e);
     }
   }
@@ -181,11 +180,11 @@ class IPostRepository extends PostRepository {
         );
       }
 
-      Talker().info(response.data.toString());
+      Logger().i(response.data.toString());
 
       return const Right(unit);
     } catch (e, stackTrace) {
-      Talker().error('Error creating post comment', e, stackTrace);
+      Logger().e('Error creating post comment, $e', stackTrace: stackTrace);
       return FailureHandler.handleException(e);
     }
   }
@@ -212,7 +211,7 @@ class IPostRepository extends PostRepository {
 
       return const Right(unit);
     } catch (e, stackTrace) {
-      Talker().error('Error deleting comment', e, stackTrace);
+      Logger().e('Error deleting comment, $e', stackTrace: stackTrace);
       return FailureHandler.handleException(e);
     }
   }
@@ -238,7 +237,7 @@ class IPostRepository extends PostRepository {
 
       return const Right(unit);
     } catch (e, stackTrace) {
-      Talker().error('Error deleting post', e, stackTrace);
+      Logger().e('Error deleting post, $e', stackTrace: stackTrace);
       return FailureHandler.handleException(e);
     }
   }
@@ -265,7 +264,7 @@ class IPostRepository extends PostRepository {
 
       return Right(Comments.fromJson(response.data));
     } catch (e, stackTrace) {
-      Talker().error('Error getting post comments', e, stackTrace);
+      Logger().e('Error getting post comments, $e', stackTrace: stackTrace);
       return FailureHandler.handleException(e);
     }
   }
@@ -282,7 +281,7 @@ class IPostRepository extends PostRepository {
 
       return Right(SinglePostFeed.fromJson(response.data));
     } catch (e, stackTrace) {
-      Talker().error('Error getting single post', e, stackTrace);
+      Logger().e('Error getting single post, $e', stackTrace: stackTrace);
       return FailureHandler.handleException(e);
     }
   }
@@ -309,7 +308,7 @@ class IPostRepository extends PostRepository {
 
       return const Right(unit);
     } catch (e, stackTrace) {
-      Talker().error('Error liking/unliking comment', e, stackTrace);
+      Logger().e('Error liking/unliking comment, $e', stackTrace: stackTrace);
       return FailureHandler.handleException(e);
     }
   }
@@ -321,7 +320,7 @@ class IPostRepository extends PostRepository {
       if (token == null) {
         return Left(Failure.unknown(message: 'Token is empty'));
       }
-      Talker().info('PostId: $postId');
+      Logger().i('PostId: $postId');
       final response = await _client.likeUnlikePost(postId: postId);
 
       if (response.data['error'] == true) {
@@ -336,7 +335,7 @@ class IPostRepository extends PostRepository {
 
       return const Right(unit);
     } catch (e, stackTrace) {
-      Talker().error('Error liking/unliking post', e, stackTrace);
+      Logger().e('Error liking/unliking post, $e', stackTrace: stackTrace);
       return FailureHandler.handleException(e);
     }
   }
@@ -363,7 +362,7 @@ class IPostRepository extends PostRepository {
 
       return const Right(unit);
     } catch (e, stackTrace) {
-      Talker().error('Error saving/unsaving comment', e, stackTrace);
+      Logger().e('Error saving/unsaving comment, $e', stackTrace: stackTrace);
       return FailureHandler.handleException(e);
     }
   }
@@ -371,10 +370,13 @@ class IPostRepository extends PostRepository {
   @override
   Future<Either<Failure, Unit>> saveUnsavePost(String postId) async {
     try {
-      final token = await _localStorage.getString(key: StorageKeys.authToken);
+      final token = await _localStorage.getString(
+        key: "Bearer ${StorageKeys.authToken}",
+      );
       if (token == null) {
         return Left(Failure.unknown(message: 'Token is empty'));
       }
+      Logger().i('Token: $token');
       final response = await _client.saveUnsavePost(postId: postId);
       if (response.data['error'] == true) {
         return Left(
@@ -387,7 +389,7 @@ class IPostRepository extends PostRepository {
       }
       return const Right(unit);
     } catch (e, stackTrace) {
-      Talker().error('Error saving/unsaving post', e, stackTrace);
+      Logger().e('Error saving/unsaving post, $e', stackTrace: stackTrace);
       return FailureHandler.handleException(e);
     }
   }
@@ -420,7 +422,10 @@ class IPostRepository extends PostRepository {
       log(response.data.toString(), name: 'response');
       return Right(CurrentUserPosts.fromJson(response.data));
     } catch (e, stackTrace) {
-      Talker().error('Error getting current user posts', e, stackTrace);
+      Logger().e(
+        'Error getting current user posts, $e',
+        stackTrace: stackTrace,
+      );
       return FailureHandler.handleException(e);
     }
   }
@@ -432,7 +437,7 @@ class IPostRepository extends PostRepository {
     String userId,
   ) async {
     try {
-      Talker().info(userId);
+      Logger().i(userId);
       final response = await _client.getOtherUserPosts(
         limit: limit,
         page: page,
@@ -450,7 +455,7 @@ class IPostRepository extends PostRepository {
       }
       return Right(CurrentUserPosts.fromJson(response.data));
     } catch (e, stackTrace) {
-      Talker().error('Error getting other user posts', e, stackTrace);
+      Logger().e('Error getting other user posts, $e', stackTrace: stackTrace);
       return FailureHandler.handleException(e);
     }
   }
@@ -474,7 +479,10 @@ class IPostRepository extends PostRepository {
       log(response.data.toString(), name: 'CURRENT USER SAVED POSTS');
       return Right(CurrentUserPosts.fromJson(response.data));
     } catch (e, stackTrace) {
-      Talker().error('Error getting current user saved posts', e, stackTrace);
+      Logger().e(
+        'Error getting current user saved posts, $e',
+        stackTrace: stackTrace,
+      );
       return FailureHandler.handleException(e);
     }
   }
@@ -485,10 +493,6 @@ class IPostRepository extends PostRepository {
     String reason,
   ) async {
     try {
-      final token = await _localStorage.getString(key: StorageKeys.authToken);
-      if (token == null) {
-        return Left(Failure.unknown(message: 'Token is empty'));
-      }
       final response = await _client.reportComment(
         commentId: commentId,
         body: {"reportReason": reason},
@@ -504,7 +508,7 @@ class IPostRepository extends PostRepository {
       }
       return const Right(unit);
     } catch (e, stackTrace) {
-      Talker().error('Error reporting comment', e, stackTrace);
+      Logger().e('Error reporting comment, $e', stackTrace: stackTrace);
       return FailureHandler.handleException(e);
     }
   }
@@ -527,7 +531,7 @@ class IPostRepository extends PostRepository {
       }
       return const Right(unit);
     } catch (e, stackTrace) {
-      Talker().error('Error reporting post', e, stackTrace);
+      Logger().e('Error reporting post, $e', stackTrace: stackTrace);
       return FailureHandler.handleException(e);
     }
   }

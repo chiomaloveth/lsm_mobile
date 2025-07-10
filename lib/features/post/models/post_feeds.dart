@@ -96,12 +96,14 @@ class Author {
   final String firstName;
   final String lastName;
   final String? profilePicture;
+  final String? username;
 
   Author({
     required this.id,
     required this.firstName,
     required this.lastName,
     required this.profilePicture,
+    required this.username,
   });
 
   factory Author.fromJson(Map<String, dynamic> json) => _$AuthorFromJson(json);

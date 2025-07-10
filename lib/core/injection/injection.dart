@@ -5,4 +5,4 @@ import 'package:lsm_app/core/injection/injection.config.dart';
 final sl = GetIt.instance;
 
 @InjectableInit(preferRelativeImports: true)
-Future<void> configureInjection() => sl.init();
+Future<void> configureInjection() async => sl.init();

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:logger/logger.dart';
 import 'package:lsm_app/core/constants/svgs.dart';
 import 'package:lsm_app/core/utils/extensions.dart';
 import 'package:lsm_app/features/auth/models/login_model.dart';
@@ -56,7 +57,7 @@ class NetworkCard extends ConsumerWidget {
               OthersProfileScreen.routeName,
               extra:
                   // 'isFollowing': widget.post?. ?? false,
-                  user,
+                  user?.id ?? '',
             );
           },
         ),
@@ -109,6 +110,7 @@ class NetworkCard extends ConsumerWidget {
             if (user?.id.contains(currentUser?.id ?? '') ?? false) {
               return;
             }
+            Logger().w('User id: ${user?.id}');
             context.push(
               OthersProfileScreen.routeName,
               extra:

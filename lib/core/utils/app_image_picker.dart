@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:image_picker/image_picker.dart';
-import 'package:talker/talker.dart';
+import 'package:logger/logger.dart';
 
 class AppImagePicker {
   //TODO return single image file
@@ -11,7 +11,7 @@ class AppImagePicker {
       if (image == null) return XFile('');
       return XFile(image.path);
     } catch (e) {
-      Talker().error(e.toString());
+      Logger().e(e.toString());
       rethrow;
     }
   }

@@ -11,7 +11,7 @@ import 'package:lsm_app/features/auth/clients/auth_client.dart';
 import 'package:lsm_app/features/auth/models/auth_model.dart';
 import 'package:lsm_app/features/auth/models/login_model.dart';
 import 'package:lsm_app/features/auth/repository/auth_repository.dart';
-import 'package:talker/talker.dart';
+import 'package:logger/logger.dart';
 
 @LazySingleton(as: AuthRepository)
 class IAuthRepository implements AuthRepository {
@@ -39,10 +39,10 @@ class IAuthRepository implements AuthRepository {
           ),
         );
       }
-      Talker().info('User registered successfully', response);
+      Logger().i('User registered successfully, ${response.data}');
       return const Right(unit);
     } catch (e, stackTrace) {
-      Talker().error('Error registering user', e, stackTrace);
+      Logger().e('Error registering user, $e', stackTrace: stackTrace);
       return FailureHandler.handleException(e);
     }
   }
@@ -63,7 +63,7 @@ class IAuthRepository implements AuthRepository {
           ),
         );
       }
-      Talker().info('OTP verified successfully', response);
+      Logger().i('OTP verified successfully, ${response.data}');
       final authModel = AuthModel.fromJson(response.data);
       if (authModel.token == null) {
         return Left(FailureExtension.unknownError('Token is empty'));
@@ -74,7 +74,7 @@ class IAuthRepository implements AuthRepository {
       );
       return Right(authModel);
     } catch (e, stackTrace) {
-      Talker().error('Error verifying OTP', e, stackTrace);
+      Logger().e('Error verifying OTP, $e', stackTrace: stackTrace);
       return FailureHandler.handleException(e);
     }
   }
@@ -103,10 +103,10 @@ class IAuthRepository implements AuthRepository {
           ),
         );
       }
-      Talker().info('User details set successfully', response);
+      Logger().i('User details set successfully, ${response.data}');
       return const Right(unit);
     } catch (e, stackTrace) {
-      Talker().error('Error setting user details', e, stackTrace);
+      Logger().e('Error setting user details, $e', stackTrace: stackTrace);
       return FailureHandler.handleException(e);
     }
   }
@@ -133,11 +133,11 @@ class IAuthRepository implements AuthRepository {
         );
       }
 
-      Talker().info('Username set successfully', response);
+      Logger().i('Username set successfully, ${response.data}');
       final authModel = AuthModel.fromJson(response.data);
       return Right(authModel);
     } catch (e, stackTrace) {
-      Talker().error('Error setting username', e, stackTrace);
+      Logger().e('Error setting username, $e', stackTrace: stackTrace);
       return FailureHandler.handleException(e);
     }
   }
@@ -161,11 +161,11 @@ class IAuthRepository implements AuthRepository {
           ),
         );
       }
-      Talker().info('Login successful', response);
+      Logger().i('Login successful, ${response.data}');
       final loginResponse = LoginResponse.fromJson(response.data);
       return Right(loginResponse);
     } catch (e, stackTrace) {
-      Talker().error('Error logging in', e, stackTrace);
+      Logger().e('Error logging in, $e', stackTrace: stackTrace);
       return FailureHandler.handleException(e);
     }
   }
@@ -195,7 +195,7 @@ class IAuthRepository implements AuthRepository {
           ),
         );
       }
-      Talker().info('Password updated successfully', response);
+      Logger().i('Password updated successfully, ${response.data}');
       final authModel = AuthModel.fromJson(response.data);
       await _localStorage.setObject(
         key: StorageKeys.userDetails,
@@ -203,7 +203,7 @@ class IAuthRepository implements AuthRepository {
       );
       return Right(authModel);
     } catch (e, stackTrace) {
-      Talker().error('Error updating password', e, stackTrace);
+      Logger().e('Error updating password, $e', stackTrace: stackTrace);
       return FailureHandler.handleException(e);
     }
   }
@@ -227,10 +227,10 @@ class IAuthRepository implements AuthRepository {
           ),
         );
       }
-      Talker().info('Password reset successfully', response);
+      Logger().i('Password reset successfully, ${response.data}');
       return const Right(unit);
     } catch (e, stackTrace) {
-      Talker().error('Error resetting password', e, stackTrace);
+      Logger().e('Error resetting password, $e', stackTrace: stackTrace);
       return FailureHandler.handleException(e);
     }
   }
@@ -248,10 +248,13 @@ class IAuthRepository implements AuthRepository {
           ),
         );
       }
-      Talker().info('Forgot password email sent successfully', response);
+      Logger().i('Forgot password email sent successfully, ${response.data}');
       return const Right(unit);
     } catch (e, stackTrace) {
-      Talker().error('Error sending forgot password email', e, stackTrace);
+      Logger().e(
+        'Error sending forgot password email, $e',
+        stackTrace: stackTrace,
+      );
       return FailureHandler.handleException(e);
     }
   }
@@ -275,12 +278,15 @@ class IAuthRepository implements AuthRepository {
           ),
         );
       }
-      Talker().info('Forgot password OTP verified successfully', response);
+      Logger().i('Forgot password OTP verified successfully, ${response.data}');
       final token = response.data['data']['loginToken'];
       await _localStorage.setString(key: StorageKeys.authToken, value: token);
       return const Right(unit);
     } catch (e, stackTrace) {
-      Talker().error('Error verifying forgot password OTP', e, stackTrace);
+      Logger().e(
+        'Error verifying forgot password OTP, $e',
+        stackTrace: stackTrace,
+      );
       return FailureHandler.handleException(e);
     }
   }

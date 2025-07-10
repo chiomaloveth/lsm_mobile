@@ -7,7 +7,7 @@ import 'package:lsm_app/core/injection/injection.dart';
 import 'package:lsm_app/core/local_repository/local_storage.dart';
 import 'package:lsm_app/core/local_repository/storage_keys.dart';
 import 'package:lsm_app/core/service/repository/upload_repository.dart';
-import 'package:talker/talker.dart';
+import 'package:logger/logger.dart';
 
 final uploadProvider = StateNotifierProvider<UploadProvider, String>((ref) {
   return sl<UploadProvider>();
@@ -25,10 +25,10 @@ class UploadProvider extends StateNotifier<String> {
     result.fold(
       (failure) {
         state = failure.message;
-        Talker().error('Upload image failed', failure.message);
+        Logger().e('Upload image failed, ${failure.message}');
       },
       (url) {
-        Talker().info('Uploaded image', url);
+        Logger().i('Uploaded image, $url');
         state = url;
         _localStorage.setString(key: StorageKeys.imageUrl, value: url);
       },

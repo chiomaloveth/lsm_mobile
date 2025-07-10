@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:lsm_app/core/utils/extensions.dart';
-import 'package:talker/talker.dart';
+import 'package:logger/logger.dart';
 
 class BottomButton extends StatelessWidget {
   const BottomButton({super.key, required this.icon, this.onTap});
@@ -67,7 +67,7 @@ class CustomNavigationBar extends StatelessWidget {
                   ).onTap(
                     onTap: () {
                       onTap?.call(items.indexOf(item));
-                      Talker().debug("index: ${items.indexOf(item)}");
+                      Logger().d("index: ${items.indexOf(item)}");
                     },
                   ),
                 )

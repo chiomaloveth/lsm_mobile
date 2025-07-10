@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lsm_app/core/utils/extensions.dart';
-import 'package:lsm_app/features/auth/presentation/provider/auth_provider.dart';
 import 'package:lsm_app/features/dashboard/presentation/widget/network_card.dart';
 import 'package:lsm_app/features/post/provider/post_provider.dart';
+import 'package:lsm_app/features/profile/presentation/screens/others_profile_screen.dart';
 
 class PeopleView extends ConsumerStatefulWidget {
   const PeopleView({
@@ -47,17 +48,35 @@ class _PeopleViewState extends ConsumerState<PeopleView> {
           return Column(
             children: [
               NetworkCard(
-                isTherapist: widget.isTherapist,
-                isCounsellor: widget.isCounsellor,
-                name: "${user?.firstName} ${user?.lastName}",
-                username: user?.username ?? '',
-                isFollowing: _isFollowing[index],
-                callback: () {
-                  ref
-                      .read(postProvider.notifier)
-                      .followUser(context, user?.id ?? '', _isFollowing[index]);
-                },
-              ).onTap(onTap: widget.onTap).padOnly(bottom: 5),
+                    isTherapist: widget.isTherapist,
+                    isCounsellor: widget.isCounsellor,
+                    name: "${user?.firstName} ${user?.lastName}",
+                    username: user?.username ?? '',
+                    isFollowing: _isFollowing[index],
+                    user: user,
+                    callback: () {
+                      ref
+                          .read(postProvider.notifier)
+                          .followUser(
+                            context,
+                            user?.id ?? '',
+                            _isFollowing[index],
+                          );
+                    },
+                  )
+                  .onTap(
+                    onTap: () {
+                      if (widget.onTap != null) {
+                        widget.onTap!();
+                      } else {
+                        context.push(
+                          OthersProfileScreen.routeName,
+                          extra: user?.id ?? '',
+                        );
+                      }
+                    },
+                  )
+                  .padOnly(bottom: 5),
               Container(
                 width: double.infinity,
                 height: 1,

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:logger/logger.dart';
 import 'package:lsm_app/core/utils/extensions.dart';
 import 'package:lsm_app/features/auth/presentation/provider/auth_provider.dart';
 import 'package:lsm_app/features/profile/presentation/screens/edit_profile_screen.dart';
@@ -13,7 +14,6 @@ import 'package:lsm_app/features/profile/presentation/widgets/save_tab.dart';
 import 'package:lsm_app/features/profile/presentation/widgets/settings_tab.dart';
 import 'package:lsm_app/features/profile/presentation/widgets/settings_top_bar.dart';
 import 'package:lsm_app/shared/styles/text_style.dart';
-import 'package:talker/talker.dart';
 
 // ignore: must_be_immutable
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -104,7 +104,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               SettingTopBar(
                 selectedTab: currentIndex,
                 onTap: (index) {
-                  Talker().info(index);
+                  Logger().i(index);
                   setState(() {
                     currentIndex = index;
                   });

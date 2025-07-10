@@ -14,7 +14,7 @@ import 'package:lsm_app/features/post/provider/post_provider.dart';
 import 'package:lsm_app/shared/styles/text_style.dart';
 import 'package:lsm_app/shared/widgets/app_button.dart';
 import 'package:lsm_app/shared/widgets/app_image.dart';
-import 'package:talker/talker.dart';
+import 'package:logger/logger.dart';
 
 class BuildYourNetworkScreen extends ConsumerStatefulWidget {
   const BuildYourNetworkScreen({super.key});
@@ -162,7 +162,7 @@ class _BuildYourNetworkScreenState
               itemCount: ref.watch(postProvider).popularUsers?.data.length ?? 0,
               itemBuilder: (_, index) {
                 final user = ref.watch(postProvider).popularUsers?.data[index];
-                Talker().debug(_isFollowing);
+                Logger().d(_isFollowing);
                 return Column(
                   children: [
                     NetworkCard(

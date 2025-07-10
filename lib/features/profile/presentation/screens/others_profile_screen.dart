@@ -5,7 +5,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lsm_app/core/utils/extensions.dart';
-import 'package:lsm_app/features/post/models/post_feeds.dart';
 import 'package:lsm_app/features/post/provider/post_provider.dart';
 import 'package:lsm_app/features/profile/presentation/provider/profile_provider.dart';
 import 'package:lsm_app/features/profile/presentation/widgets/post_tabs.dart';
@@ -14,11 +13,11 @@ import 'package:lsm_app/shared/styles/text_style.dart';
 import 'package:lsm_app/shared/widgets/app_button.dart';
 
 class OthersProfileScreen extends ConsumerStatefulWidget {
-  const OthersProfileScreen({super.key, this.userId});
+  const OthersProfileScreen({super.key, required this.userId});
   static const String routeName = '/others_profile_screen';
   // final bool isFollowing;
   // final Author? author;
-  final String? userId;
+  final String userId;
 
   @override
   ConsumerState<OthersProfileScreen> createState() =>
@@ -36,7 +35,7 @@ class _OthersProfileScreenState extends ConsumerState<OthersProfileScreen> {
         ref.read(profileProvider).viewUserStats?.data?.isFollowing ?? false;
     ref
         .read(profileProvider.notifier)
-        .getUserStats(context, id: widget.userId ?? '', isCurrentUser: false);
+        .getUserStats(context, id: widget.userId, isCurrentUser: false);
   }
 
   @override

@@ -70,4 +70,63 @@ class ProfileProvider extends StateNotifier<ProfileState> {
       }
     }, (following) => state = state.copyWith(following: following));
   }
+
+  Future<void> updateProfilePicture(
+    BuildContext context,
+    String imageUrl,
+  ) async {
+    final result = await profileRepository.updateProfilePicture(imageUrl);
+    result.fold(
+      (failure) {
+        if (context.mounted) {
+          showCustomSnackBar(context, message: failure.message);
+        }
+      },
+      (updatedUser) {
+        if (context.mounted) {
+          showCustomSnackBar(
+            context,
+            message: 'Profile picture updated successfully',
+          );
+        }
+      },
+    );
+  }
+
+  Future<void> getOtherFollowing(
+    BuildContext context, {
+    required int limit,
+    required int page,
+    required String userId,
+  }) async {
+    final result = await profileRepository.getOtherFollowing(
+      limit,
+      page,
+      userId,
+    );
+    result.fold((failure) {
+      if (context.mounted) {
+        showCustomSnackBar(context, message: failure.message);
+      }
+    }, (following) => state = state.copyWith(otherFollowing: following));
+  }
+
+  Future<void> getOtherFollowers(
+    BuildContext context, {
+    required int limit,
+    required int page,
+    required String userId,
+  }) async {
+    final result = await profileRepository.getOtherFollowers(
+      limit,
+      page,
+      userId,
+    );
+
+    result.fold((failure) {
+      if (context.mounted) {
+        showCustomSnackBar(context, message: failure.message);
+      }
+    }, (followers) => state = state.copyWith(otherFollowers: followers));
+  }
 }

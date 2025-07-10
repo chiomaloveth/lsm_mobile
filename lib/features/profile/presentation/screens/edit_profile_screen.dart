@@ -1,4 +1,4 @@
-// ignore_for_file: deprecated_member_use
+// ignore_for_file: deprecated_member_use, use_build_context_synchronously
 
 import 'dart:io';
 
@@ -14,6 +14,8 @@ import 'package:lsm_app/core/service/provider/upload_provider.dart';
 import 'package:lsm_app/core/utils/app_image_picker.dart';
 import 'package:lsm_app/core/utils/extensions.dart';
 import 'package:lsm_app/features/auth/presentation/provider/auth_provider.dart';
+import 'package:lsm_app/features/post/provider/post_provider.dart';
+import 'package:lsm_app/features/profile/presentation/provider/profile_provider.dart';
 import 'package:lsm_app/shared/styles/text_style.dart';
 import 'package:lsm_app/shared/widgets/app_button.dart';
 import 'package:lsm_app/shared/widgets/app_image.dart';
@@ -107,6 +109,18 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                             await ref
                                 .read(uploadProvider.notifier)
                                 .uploadImage(image!);
+                            final imageUrl = ref.read(uploadProvider);
+                            await ref
+                                .read(profileProvider.notifier)
+                                .updateProfilePicture(context, imageUrl);
+
+                            await ref
+                                .read(profileProvider.notifier)
+                                .getUserStats(
+                                  context,
+                                  id: user.userData?.id ?? '',
+                                  isCurrentUser: true,
+                                );
                           },
                         ),
                       ),

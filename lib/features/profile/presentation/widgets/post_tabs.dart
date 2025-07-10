@@ -6,13 +6,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lsm_app/core/utils/extensions.dart';
+import 'package:lsm_app/features/auth/presentation/provider/auth_provider.dart';
 import 'package:lsm_app/features/home/presentation/widgets/thread_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lsm_app/features/post/presentation/screens/create_post_screen.dart';
 import 'package:lsm_app/features/post/provider/post_provider.dart';
 import 'package:lsm_app/shared/styles/text_style.dart';
 import 'package:lsm_app/shared/widgets/app_button.dart';
-import 'package:talker/talker.dart';
+import 'package:logger/logger.dart';
 
 class PostsTab extends ConsumerStatefulWidget {
   const PostsTab({super.key, this.showPadding = false, this.userId});
@@ -27,20 +28,25 @@ class _PostsTabState extends ConsumerState<PostsTab> {
   @override
   void initState() {
     super.initState();
-    Talker().info(widget.userId.toString());
-    if (widget.userId == null) {
+    Logger().i(widget.userId.toString());
+    final currentUser = ref.read(authProvider).userData;
+    if (widget.userId == currentUser?.id) {
+      Logger().i('Getting current user posts');
       ref
           .read(postProvider.notifier)
           .getCurrentUserPosts(context, limit: 10, page: 1);
     } else {
-      ref
-          .read(postProvider.notifier)
-          .getOtherUserPosts(
-            context,
-            limit: 10,
-            page: 1,
-            userId: widget.userId!,
-          );
+      if (widget.userId != null) {
+        Logger().i('Getting other user posts');
+        ref
+            .read(postProvider.notifier)
+            .getOtherUserPosts(
+              context,
+              limit: 10,
+              page: 1,
+              userId: widget.userId!,
+            );
+      }
     }
   }
 

@@ -14,7 +14,7 @@ import 'package:lsm_app/features/notification/presentation/screens/notification_
 import 'package:lsm_app/features/post/provider/post_provider.dart';
 import 'package:lsm_app/shared/styles/text_style.dart';
 import 'package:lsm_app/shared/widgets/app_button.dart';
-import 'package:talker/talker.dart';
+import 'package:logger/logger.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -76,7 +76,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               child: RefreshIndicator(
                 onRefresh: () async {
                   await ref.read(postProvider.notifier).getFeeds(context);
-                  Talker().info('Posts: ${posts.toString()}');
+                  Logger().i('Posts: ${posts.toString()}');
                 },
                 child: ListView.builder(
                   itemCount: posts.length,
@@ -87,7 +87,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       children: [
                         ThreadCard(
                           post: post,
-                          username: /*posts[index].author.*/ '@chosenone',
+                          username:
+                              '@${post.isAnonymous ?? false ? 'anonymous' : post.author?.username}',
                           name: post.author?.firstName ?? 'Chosen',
                           content: post.content ?? 'Hello world',
                           // "I've been battling depression for years. Therapy changed my life. If you're thinking about it, take that step. You’re worth it!",

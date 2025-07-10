@@ -36,7 +36,7 @@ import 'package:lsm_app/features/settings/presentation/screens/old_email_screen.
 import 'package:lsm_app/features/settings/presentation/screens/password_screen.dart';
 import 'package:lsm_app/features/settings/presentation/screens/password_verify_screen.dart';
 import 'package:lsm_app/features/settings/presentation/screens/report_a_problem_screen.dart';
-import 'package:talker/talker.dart';
+import 'package:logger/logger.dart';
 
 class AppRouter {
   static final GlobalKey<NavigatorState> _navigatorKey =
@@ -227,19 +227,19 @@ class RouteObserverService extends NavigatorObserver {
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
     super.didPush(route, previousRoute);
-    Talker().info('Navigated to: ${route.settings.name}');
+    Logger().i('Navigated to: ${route.settings.name}');
   }
 
   @override
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
     super.didPop(route, previousRoute);
-    Talker().info('Popped: ${route.settings.name}');
+    Logger().i('Popped: ${route.settings.name}');
   }
 
   @override
   void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
     super.didReplace(newRoute: newRoute, oldRoute: oldRoute);
-    Talker().info(
+    Logger().i(
       'Replaced: ${oldRoute?.settings.name} → ${newRoute?.settings.name}',
     );
   }

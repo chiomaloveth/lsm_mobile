@@ -9,8 +9,6 @@ import 'package:lsm_app/core/utils/extensions.dart';
 import 'package:lsm_app/features/home/presentation/widgets/thread_card.dart';
 import 'package:lsm_app/features/post/provider/post_provider.dart';
 import 'package:lsm_app/shared/styles/text_style.dart';
-import 'package:lsm_app/shared/widgets/app_button.dart';
-import 'package:talker/talker.dart';
 
 class SavedTab extends ConsumerStatefulWidget {
   const SavedTab({super.key});
