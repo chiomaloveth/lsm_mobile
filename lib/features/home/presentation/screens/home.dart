@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lsm_app/core/constants/colors.dart';
 import 'package:lsm_app/core/constants/images.dart';
 import 'package:lsm_app/core/constants/svgs.dart';
 import 'package:lsm_app/core/utils/extensions.dart';

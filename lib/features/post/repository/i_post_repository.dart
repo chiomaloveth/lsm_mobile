@@ -21,7 +21,7 @@ import 'package:logger/logger.dart';
 @LazySingleton(as: PostRepository)
 class IPostRepository extends PostRepository {
   IPostRepository(this._localStorage, this.dio) {
-    Logger().d(dio.options.headers);
+    Logger().d(dio.options.headers['Authorization']);
     _client = PostClients(dio);
   }
 
@@ -437,7 +437,7 @@ class IPostRepository extends PostRepository {
     String userId,
   ) async {
     try {
-      Logger().i(userId);
+      Logger().i("userId: $userId");
       final response = await _client.getOtherUserPosts(
         limit: limit,
         page: page,

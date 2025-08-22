@@ -1,7 +1,5 @@
 // ignore_for_file: deprecated_member_use
 
-import 'dart:developer';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -16,9 +14,15 @@ import 'package:lsm_app/shared/widgets/app_button.dart';
 import 'package:logger/logger.dart';
 
 class PostsTab extends ConsumerStatefulWidget {
-  const PostsTab({super.key, this.showPadding = false, this.userId});
+  const PostsTab({
+    super.key,
+    this.showPadding = false,
+    this.userId,
+    this.isOtherUser = false,
+  });
   final bool showPadding;
   final String? userId;
+  final bool isOtherUser;
 
   @override
   ConsumerState<PostsTab> createState() => _PostsTabState();
@@ -28,26 +32,26 @@ class _PostsTabState extends ConsumerState<PostsTab> {
   @override
   void initState() {
     super.initState();
-    Logger().i(widget.userId.toString());
-    final currentUser = ref.read(authProvider).userData;
-    if (widget.userId == currentUser?.id) {
-      Logger().i('Getting current user posts');
-      ref
-          .read(postProvider.notifier)
-          .getCurrentUserPosts(context, limit: 10, page: 1);
-    } else {
-      if (widget.userId != null) {
-        Logger().i('Getting other user posts');
-        ref
+    Logger().i('Getting current user posts ${widget.userId} value');
+    WidgetsBinding.instance.addPostFrameCallback((timeStamp) async {
+      if (widget.userId == null) {
+        await ref
             .read(postProvider.notifier)
-            .getOtherUserPosts(
-              context,
-              limit: 10,
-              page: 1,
-              userId: widget.userId!,
-            );
+            .getCurrentUserPosts(context, limit: 10, page: 1);
+      } else {
+        if (widget.userId != null) {
+          Logger().i('Getting other user posts');
+          await ref
+              .read(postProvider.notifier)
+              .getOtherUserPosts(
+                context,
+                limit: 10,
+                page: 1,
+                userId: widget.userId!,
+              );
+        }
       }
-    }
+    });
   }
 
   @override
@@ -68,20 +72,28 @@ class _PostsTabState extends ConsumerState<PostsTab> {
                     fontSize: 20.sp,
                     fontWeight: FontWeight.w700,
                   ),
-                  TextRegular(
-                    'There’s nothing to see here at the moment, \ncreate a post to get started',
-                    textAlign: TextAlign.center,
-                    color: context.colorScheme.onSecondary.withOpacity(0.5),
-                  ),
+                  if (!widget.isOtherUser)
+                    TextRegular(
+                      'There’s nothing to see here at the moment, \ncreate a post to get started',
+                      textAlign: TextAlign.center,
+                      color: context.colorScheme.onSecondary.withOpacity(0.5),
+                    )
+                  else
+                    TextRegular(
+                      'There’s nothing to see here at the moment.',
+                      textAlign: TextAlign.center,
+                      color: context.colorScheme.onSecondary.withOpacity(0.5),
+                    ),
                   SizedBox(width: double.infinity),
                   SizedBox(height: 20.sp),
-                  CustomButton(
-                    title: 'Create Post',
-                    width: 150.sp,
-                    onTap: () {
-                      context.push(CreatePostScreen.routeName);
-                    },
-                  ),
+                  if (!widget.isOtherUser)
+                    CustomButton(
+                      title: 'Create Post',
+                      width: 150.sp,
+                      onTap: () {
+                        context.push(CreatePostScreen.routeName);
+                      },
+                    ),
                 ],
               )
               : RefreshIndicator(

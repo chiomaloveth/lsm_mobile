@@ -12,9 +12,10 @@ import 'package:lsm_app/features/profile/presentation/provider/profile_provider.
 import 'package:lsm_app/shared/styles/text_style.dart';
 
 class FollowingScreen extends ConsumerStatefulWidget {
-  const FollowingScreen({super.key});
+  const FollowingScreen({super.key, this.userId});
 
   static const String routeName = '/following';
+  final String? userId;
 
   @override
   ConsumerState<FollowingScreen> createState() => _FollowingScreenState();
@@ -25,9 +26,20 @@ class _FollowingScreenState extends ConsumerState<FollowingScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await ref
-          .read(profileProvider.notifier)
-          .getFollowing(context, limit: 10, page: 1);
+      if (widget.userId != null) {
+        await ref
+            .read(profileProvider.notifier)
+            .getFollowing(context, limit: 10, page: 1);
+      } else {
+        await ref
+            .read(profileProvider.notifier)
+            .getOtherFollowing(
+              context,
+              limit: 10,
+              page: 1,
+              userId: widget.userId!,
+            );
+      }
       isFollowing = List.filled(
         ref.read(profileProvider).following?.data.length ?? 0,
         true,

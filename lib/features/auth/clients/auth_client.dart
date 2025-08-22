@@ -90,7 +90,7 @@ abstract class AuthClient {
   ///
   /// [body] should contain the user's new password and confirm password.
   /// Returns a [Future] with [HttpResponse] containing void.
-  @POST("/auth/reset-password")
+  @PUT("/auth/reset-password")
   Future<HttpResponse> resetPassword(
     @Body() Map<String, dynamic> body, //password, confirm password
   );

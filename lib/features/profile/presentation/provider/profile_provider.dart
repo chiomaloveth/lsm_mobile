@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_easyloading/flutter_easyloading.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:injectable/injectable.dart';
+import 'package:logger/logger.dart';
 import 'package:lsm_app/core/injection/injection.dart';
 import 'package:lsm_app/core/utils/custom_snack_bar.dart';
 import 'package:lsm_app/features/profile/presentation/provider/profile_state.dart';
@@ -22,7 +23,13 @@ class ProfileProvider extends StateNotifier<ProfileState> {
     required String id,
     required bool isCurrentUser,
   }) async {
+    state = state.copyWith(clearViewUserStats: true);
+    Logger().d("state.viewUserStats: ${state.viewUserStats}");
+    Logger().d("state.userStats: ${state.userStats}");
+
+    // if (isCurrentUser) {
     final result = await profileRepository.getUserStats(id);
+
     result.fold(
       (failure) {
         if (context.mounted) {
@@ -37,6 +44,7 @@ class ProfileProvider extends StateNotifier<ProfileState> {
         }
       },
     );
+    // }
   }
 
   Future<void> getFollowers(

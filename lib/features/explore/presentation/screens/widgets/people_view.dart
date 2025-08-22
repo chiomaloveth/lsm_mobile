@@ -1,8 +1,13 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lsm_app/core/utils/extensions.dart';
+import 'package:lsm_app/features/auth/models/login_model.dart';
 import 'package:lsm_app/features/dashboard/presentation/widget/network_card.dart';
+import 'package:lsm_app/features/explore/model/explore_users.dart';
+import 'package:lsm_app/features/explore/presentation/provider/explore_provider.dart';
 import 'package:lsm_app/features/post/provider/post_provider.dart';
 import 'package:lsm_app/features/profile/presentation/screens/others_profile_screen.dart';
 
@@ -25,43 +30,50 @@ class PeopleView extends ConsumerStatefulWidget {
 class _PeopleViewState extends ConsumerState<PeopleView> {
   List<bool> _isFollowing = [];
 
-  @override
-  void initState() {
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await ref.read(postProvider.notifier).getPopularUsers(context);
-      _isFollowing = List.filled(
-        ref.read(postProvider).popularUsers?.data.length ?? 0,
-        false,
-      );
-    });
-    super.initState();
-  }
+  // @override
+  // void initState() {
+  //   log("widget.isTherapist: ${widget.isTherapist}");
+  //   WidgetsBinding.instance.addPostFrameCallback((_) async {
+  //   });
+  //   super.initState();
+  // }
 
   @override
   Widget build(BuildContext context) {
-    final popularUsers = ref.watch(postProvider).popularUsers;
+    List<ExploreUser> exploreUsers = [];
+    setState(() {
+      exploreUsers = ref.watch(exploreProvider).exploreUsers;
+      _isFollowing =
+          ref
+              .read(exploreProvider)
+              .exploreUsers
+              .map((e) => e.isFollowing)
+              .toList();
+    });
     return Expanded(
       child: ListView.builder(
-        itemCount: popularUsers?.data.length ?? 0,
+        itemCount: exploreUsers.length,
         itemBuilder: (_, index) {
-          final user = popularUsers?.data[index];
+          final user = exploreUsers[index];
           return Column(
             children: [
               NetworkCard(
                     isTherapist: widget.isTherapist,
                     isCounsellor: widget.isCounsellor,
-                    name: "${user?.firstName} ${user?.lastName}",
-                    username: user?.username ?? '',
+                    name: "${user.firstName} ${user.lastName}",
+                    username: user.username,
                     isFollowing: _isFollowing[index],
-                    user: user,
+                    user: UserData(
+                      id: user.id,
+                      firstName: user.firstName,
+                      lastName: user.lastName,
+                      username: user.username,
+                      profilePicture: user.profilePicture,
+                    ),
                     callback: () {
                       ref
                           .read(postProvider.notifier)
-                          .followUser(
-                            context,
-                            user?.id ?? '',
-                            _isFollowing[index],
-                          );
+                          .followUser(context, user.id, _isFollowing[index]);
                     },
                   )
                   .onTap(
@@ -71,7 +83,7 @@ class _PeopleViewState extends ConsumerState<PeopleView> {
                       } else {
                         context.push(
                           OthersProfileScreen.routeName,
-                          extra: user?.id ?? '',
+                          extra: user.id,
                         );
                       }
                     },

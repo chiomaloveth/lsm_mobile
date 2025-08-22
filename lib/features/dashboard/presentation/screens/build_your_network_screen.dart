@@ -202,13 +202,13 @@ class _BuildYourNetworkScreenState
           CustomButton(
             title: 'Continue',
             onTap: () {
-              if (_isFollowing.where((element) => true).length < 5) {
-                showCustomSnackBar(
-                  context,
-                  message: 'Please follow at least 5 people to continue',
-                );
-                return;
-              }
+              // if (_isFollowing.where((element) => true).length < 5) {
+              //   showCustomSnackBar(
+              //     context,
+              //     message: 'Please follow at least 5 people to continue',
+              //   );
+              //   return;
+              // }
               context.pushReplacement(DashboardScreen.routeName);
             },
           ).padOnly(top: 10),

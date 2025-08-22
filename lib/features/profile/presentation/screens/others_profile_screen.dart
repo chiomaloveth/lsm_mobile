@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:logger/logger.dart';
 import 'package:lsm_app/core/utils/extensions.dart';
 import 'package:lsm_app/features/post/provider/post_provider.dart';
 import 'package:lsm_app/features/profile/presentation/provider/profile_provider.dart';
@@ -31,11 +32,17 @@ class _OthersProfileScreenState extends ConsumerState<OthersProfileScreen> {
   @override
   void initState() {
     super.initState();
-    isFollowing =
-        ref.read(profileProvider).viewUserStats?.data?.isFollowing ?? false;
-    ref
-        .read(profileProvider.notifier)
-        .getUserStats(context, id: widget.userId, isCurrentUser: false);
+    WidgetsBinding.instance.addPostFrameCallback((timeStamp) async {
+      setState(() {
+        isFollowing =
+            ref.read(profileProvider).viewUserStats?.data?.isFollowing ?? false;
+      });
+      // Logger().d("starting getUserStats other profile screen");
+      // await ref
+      //     .read(profileProvider.notifier)
+      //     .getUserStats(context, id: widget.userId, isCurrentUser: false);
+      // Logger().d("ending getUserStats other profile screen");
+    });
   }
 
   @override
@@ -132,9 +139,9 @@ class _OthersProfileScreenState extends ConsumerState<OthersProfileScreen> {
                   ),
                 ],
               ).padSymmetric(horizontal: 14),
-              ProfileTopCard(showGetVerified: false, userId: userData?.id),
+              ProfileTopCard(showGetVerified: false, userId: widget.userId),
               12.verticalSpace,
-              if (isFollowing == true)
+              if (userData?.isFollowing == true)
                 CustomButton(
                   title: 'Unfollow',
                   onTap: () async {
@@ -152,6 +159,13 @@ class _OthersProfileScreenState extends ConsumerState<OthersProfileScreen> {
                       setState(() {
                         isFollowing = false;
                       });
+                      ref
+                          .read(profileProvider.notifier)
+                          .getUserStats(
+                            context,
+                            id: userData?.id ?? '',
+                            isCurrentUser: false,
+                          );
                     }
                   },
                   bgColor: context.colorScheme.onSecondary.withOpacity(0.1),
@@ -171,6 +185,13 @@ class _OthersProfileScreenState extends ConsumerState<OthersProfileScreen> {
                       setState(() {
                         isFollowing = true;
                       });
+                      ref
+                          .read(profileProvider.notifier)
+                          .getUserStats(
+                            context,
+                            id: userData?.id ?? '',
+                            isCurrentUser: false,
+                          );
                     }
                   },
                 ),
@@ -185,7 +206,11 @@ class _OthersProfileScreenState extends ConsumerState<OthersProfileScreen> {
                 ),
               ).padSymmetric(horizontal: 14),
               Divider(color: context.colorScheme.onSecondary.withOpacity(0.05)),
-              PostsTab(showPadding: true, userId: userData?.id ?? ''),
+              PostsTab(
+                showPadding: true,
+                userId: widget.userId,
+                isOtherUser: true,
+              ),
             ],
           ).padOnly(top: 0.05.sh),
         ],

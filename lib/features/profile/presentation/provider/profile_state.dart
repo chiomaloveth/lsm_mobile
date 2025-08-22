@@ -1,3 +1,4 @@
+import 'package:logger/logger.dart';
 import 'package:lsm_app/features/profile/models/follow_user.dart';
 import 'package:lsm_app/features/profile/models/followers.dart';
 import 'package:lsm_app/features/profile/models/user_stats.dart';
@@ -26,14 +27,25 @@ class ProfileState {
     FollowResponse? following,
     List<FollowUser>? otherFollowing,
     List<FollowUser>? otherFollowers,
+    bool clearUserStats = false,
+    bool clearViewUserStats = false,
+    bool clearFollowers = false,
+    bool clearFollowing = false,
+    bool clearOtherFollowing = false,
+    bool clearOtherFollowers = false,
   }) {
+    Logger().d("userStats: $userStats");
+    Logger().d("viewUserStats: $viewUserStats");
     return ProfileState(
-      userStats: userStats ?? this.userStats,
-      viewUserStats: viewUserStats ?? this.viewUserStats,
-      followers: followers ?? this.followers,
-      following: following ?? this.following,
-      otherFollowing: otherFollowing ?? this.otherFollowing,
-      otherFollowers: otherFollowers ?? this.otherFollowers,
+      userStats: clearUserStats ? null : (userStats ?? this.userStats),
+      viewUserStats:
+          clearViewUserStats ? null : (viewUserStats ?? this.viewUserStats),
+      followers: clearFollowers ? null : (followers ?? this.followers),
+      following: clearFollowing ? null : (following ?? this.following),
+      otherFollowing:
+          clearOtherFollowing ? null : (otherFollowing ?? this.otherFollowing),
+      otherFollowers:
+          clearOtherFollowers ? null : (otherFollowers ?? this.otherFollowers),
     );
   }
 }

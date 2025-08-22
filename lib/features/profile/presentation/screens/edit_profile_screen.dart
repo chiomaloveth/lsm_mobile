@@ -1,7 +1,5 @@
 // ignore_for_file: deprecated_member_use, use_build_context_synchronously
 
-import 'dart:io';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,12 +7,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:logger/logger.dart';
 import 'package:lsm_app/core/constants/svgs.dart';
 import 'package:lsm_app/core/service/provider/upload_provider.dart';
 import 'package:lsm_app/core/utils/app_image_picker.dart';
+import 'package:lsm_app/core/utils/custom_snack_bar.dart';
 import 'package:lsm_app/core/utils/extensions.dart';
 import 'package:lsm_app/features/auth/presentation/provider/auth_provider.dart';
-import 'package:lsm_app/features/post/provider/post_provider.dart';
 import 'package:lsm_app/features/profile/presentation/provider/profile_provider.dart';
 import 'package:lsm_app/shared/styles/text_style.dart';
 import 'package:lsm_app/shared/widgets/app_button.dart';
@@ -101,7 +100,17 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                           ),
                         ).onTap(
                           onTap: () async {
-                            final val = await AppImagePicker().pickImage();
+                            final XFile val;
+                            try {
+                              val = await AppImagePicker().pickImage();
+                            } on Exception catch (e) {
+                              Logger().e(e);
+                              showCustomSnackBar(
+                                context,
+                                message: "Failed to pick image",
+                              );
+                              return;
+                            }
                             setState(() {
                               image = val;
                             });

@@ -27,7 +27,7 @@ abstract class RegisterModule {
         ),
         logPrint: (value) {
           if (kDebugMode) {
-            debugPrint(value.toString());
+            // debugPrint(value.toString());
           }
         },
         retries: 3,

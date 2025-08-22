@@ -17,13 +17,13 @@ import 'package:logger/logger.dart';
 @LazySingleton(as: ProfileRepository)
 class IProfileRepository implements ProfileRepository {
   IProfileRepository({required this.localStorage, required this.dio}) {
-    dio.interceptors.add(
-      LogInterceptor(
-        logPrint: (message) {
-          log(message.toString());
-        },
-      ),
-    );
+    // dio.interceptors.add(
+    // LogInterceptor(
+    //   logPrint: (message) {
+    //     log(message.toString());
+    //   },
+    // ),
+    // );
     profileClient = ProfileClient(dio);
   }
 

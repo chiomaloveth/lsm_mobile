@@ -17,6 +17,10 @@ import 'package:injectable/injectable.dart' as _i526;
 import '../../features/auth/presentation/provider/auth_provider.dart' as _i840;
 import '../../features/auth/repository/auth_repository.dart' as _i871;
 import '../../features/auth/repository/i_auth_repository.dart' as _i928;
+import '../../features/explore/presentation/provider/explore_provider.dart'
+    as _i769;
+import '../../features/explore/repository/explore_repository.dart' as _i566;
+import '../../features/explore/repository/i_explore_repository.dart' as _i853;
 import '../../features/post/provider/post_provider.dart' as _i875;
 import '../../features/post/repository/i_post_repository.dart' as _i856;
 import '../../features/post/repository/post_repository.dart' as _i1023;
@@ -42,11 +46,17 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i558.FlutterSecureStorage>(
       () => registerModule.secureStorage,
     );
+    gh.lazySingleton<_i566.ExploreRepository>(
+      () => _i853.IExploreRepository(gh<_i361.Dio>()),
+    );
     gh.lazySingleton<_i534.LocalStorage>(
       () => _i534.LocalStorage(gh<_i558.FlutterSecureStorage>()),
     );
     gh.lazySingleton<_i917.UploadRepository>(
       () => _i333.IUploadRepository(gh<_i361.Dio>(), gh<_i534.LocalStorage>()),
+    );
+    gh.factory<_i769.ExploreProvider>(
+      () => _i769.ExploreProvider(gh<_i566.ExploreRepository>()),
     );
     gh.lazySingleton<_i238.UploadProvider>(
       () => _i238.UploadProvider(

@@ -14,6 +14,10 @@ class UserStats {
       _$UserStatsFromJson(json);
 
   Map<String, dynamic> toJson() => _$UserStatsToJson(this);
+  @override
+  String toString() {
+    return 'UserStats(error: $error, message: $message, data: $data)';
+  }
 }
 
 @JsonSerializable()
@@ -53,4 +57,9 @@ class UserStatsData {
       _$UserStatsDataFromJson(json);
 
   Map<String, dynamic> toJson() => _$UserStatsDataToJson(this);
+
+  @override
+  String toString() {
+    return 'UserStatsData(id: $id, firstName: $firstName, lastName: $lastName, email: $email, profilePicture: $profilePicture, isEmailVerified: $isEmailVerified, username: $username, userType: $userType, createdAt: $createdAt, updatedAt: $updatedAt, followersCount: $followersCount, followingCount: $followingCount, isFollowing: $isFollowing)';
+  }
 }

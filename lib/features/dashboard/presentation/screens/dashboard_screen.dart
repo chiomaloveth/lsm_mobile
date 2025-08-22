@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lsm_app/core/constants/colors.dart';
 import 'package:lsm_app/core/constants/svgs.dart';
 import 'package:lsm_app/core/utils/extensions.dart';
+import 'package:lsm_app/features/auth/presentation/provider/auth_provider.dart';
 import 'package:lsm_app/features/chat/presentations/screen/chat_list_screen.dart';
 import 'package:lsm_app/features/dashboard/presentation/widget/custom_bottom_nav_bar.dart';
 import 'package:lsm_app/features/dashboard/presentation/provider/dashboard_provider.dart';
@@ -122,6 +123,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   ),
                   AppCachedImage(
                     imageUrl:
+                        ref.read(authProvider).userData?.profilePicture ??
                         'https://images.pexels.com/photos/31517134/pexels-photo-31517134/free-photo-of-black-and-white-portrait-with-shadow-pattern.jpeg?auto=compress&cs=tinysrgb&w=600&lazy=load',
                     width: 50.sp,
                     height: 50.sp,

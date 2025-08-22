@@ -176,6 +176,9 @@ class PostProvider extends StateNotifier<PostState> {
     required int page,
   }) async {
     EasyLoading.show(status: 'Loading...');
+    if (state.currentUserPosts?.data.isEmpty ?? true) {
+      EasyLoading.dismiss();
+    }
     final result = await _postRepository.getCurrentUserPosts(limit, page);
     EasyLoading.dismiss();
 
@@ -225,6 +228,7 @@ class PostProvider extends StateNotifier<PostState> {
     required int page,
     required String userId,
   }) async {
+    state = state.copyWith(clearOtherUserPosts: true);
     EasyLoading.show(status: 'Loading...');
     final result = await _postRepository.getOtherUserPosts(limit, page, userId);
     EasyLoading.dismiss();

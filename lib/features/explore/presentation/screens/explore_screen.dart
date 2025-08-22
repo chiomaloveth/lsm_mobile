@@ -3,45 +3,54 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:logger/logger.dart';
 import 'package:lsm_app/core/constants/svgs.dart';
 import 'package:lsm_app/core/utils/extensions.dart';
-import 'package:lsm_app/features/dashboard/presentation/widget/network_card.dart';
+import 'package:lsm_app/features/explore/model/explore_users.dart';
+import 'package:lsm_app/features/explore/model/trending_categories.dart';
+import 'package:lsm_app/features/explore/presentation/provider/explore_provider.dart';
 import 'package:lsm_app/features/explore/presentation/screens/trending_posts_screen.dart';
 import 'package:lsm_app/features/explore/presentation/screens/widgets/people_view.dart';
 import 'package:lsm_app/features/profile/presentation/screens/counsellors_profile_screen.dart';
-import 'package:lsm_app/features/profile/presentation/screens/others_profile_screen.dart';
 import 'package:lsm_app/features/profile/presentation/screens/therapist_profile_screen.dart';
 import 'package:lsm_app/shared/styles/text_style.dart';
 import 'package:lsm_app/shared/widgets/app_image.dart';
 import 'package:lsm_app/shared/widgets/app_input_field.dart';
 
-class ExploreScreen extends StatefulWidget {
+class ExploreScreen extends ConsumerStatefulWidget {
   const ExploreScreen({super.key});
 
   @override
-  State<ExploreScreen> createState() => _ExploreScreenState();
+  ConsumerState<ExploreScreen> createState() => _ExploreScreenState();
 }
 
-class _ExploreScreenState extends State<ExploreScreen> {
+class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   List<String> topList = ['Trending', 'People', 'Therapists', 'Counsellors'];
 
   ValueNotifier<String> selectedName = ValueNotifier('Trending');
 
-  List<String> trendingList = [
-    '1. #Depression',
-    '2. #Anxiety',
-    '3. #MentalHealthAwareness',
-    '4.  #SelfCare',
-    '5. #Mindfulness',
-    '6. #Therapy',
-    '7. #StressRelief',
-    '8. #MentalWellness',
-    '9. #HealingJourney',
-  ];
+  List<TrendingCategory> trendingList = [];
+  List<ExploreUser> searchResult = [];
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+      ref.read(exploreProvider.notifier).getTrendingCategories(context);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(exploreProvider, (previous, next) {
+      if (next.exploreCategories.isNotEmpty) {
+        setState(() {
+          trendingList = next.exploreCategories;
+        });
+      }
+    });
     return Scaffold(
       appBar: AppBar(
         centerTitle: false,
@@ -73,8 +82,32 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       ).padOnly(left: 8.w),
                       hintText: 'Search...',
                       showTitle: false,
-                      onTap: () {
+                      onChanged: (searchQuery) {
+                        final searchType =
+                            selectedName.value == 'Therapists'
+                                ? 'therapist'
+                                : selectedName.value == 'Counsellors'
+                                ? 'counsellor'
+                                : 'users';
+                        if (searchQuery.isEmpty) {
+                          return;
+                        }
+                        if (searchQuery.length < 3) {
+                          return;
+                        }
+                        ref
+                            .read(exploreProvider.notifier)
+                            .searchUsers(
+                              context,
+                              userRole: searchType,
+                              query: searchQuery,
+                            );
+                      },
+                      onTap: () async {
                         selectedName.value = topList[1];
+                        await ref
+                            .read(exploreProvider.notifier)
+                            .getExploreUsers(context, "users");
                       },
                     ),
                   ),
@@ -111,8 +144,24 @@ class _ExploreScreenState extends State<ExploreScreen> {
                           ).padSymmetric(horizontal: 16.sp),
                         )
                         .onTap(
-                          onTap: () {
+                          onTap: () async {
                             selectedName.value = topList[index];
+                            Logger().d(
+                              "selectedName.value: ${selectedName.value}",
+                            );
+                            if (selectedName.value.contains('Trending')) {
+                              return;
+                            }
+                            await ref
+                                .read(exploreProvider.notifier)
+                                .getExploreUsers(
+                                  context,
+                                  selectedName.value == 'Therapists'
+                                      ? 'therapist'
+                                      : selectedName.value == 'Counsellors'
+                                      ? 'counsellor'
+                                      : 'users',
+                                );
                           },
                         )
                         .padOnly(right: 12.w);
@@ -159,7 +208,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
 class TrendingView extends StatelessWidget {
   const TrendingView({super.key, required this.trendingList});
 
-  final List<String> trendingList;
+  final List<TrendingCategory> trendingList;
 
   @override
   Widget build(BuildContext context) {
@@ -176,12 +225,12 @@ class TrendingView extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   TextRegular(
-                    trendingList[index],
+                    "#${capitalizeFirstLetter(trendingList[index].title)}",
                     fontWeight: FontWeight.w700,
                     fontSize: 16,
                   ),
                   TextRegular(
-                    '23.3K posts',
+                    '${trendingList[index].postCount} posts',
                     color: context.colorScheme.onSecondary.withOpacity(0.5),
                   ),
                 ],
@@ -196,8 +245,8 @@ class TrendingView extends StatelessWidget {
               context.push(
                 TrendingPostsScreen.routeName,
                 extra: TrendingPostScreenModel(
-                  title: trendingList[index],
-                  numberOfPosts: '23.3K',
+                  title: capitalizeFirstLetter(trendingList[index].title),
+                  numberOfPosts: trendingList[index].postCount.toString(),
                 ),
               );
             },
@@ -206,4 +255,11 @@ class TrendingView extends StatelessWidget {
       ),
     );
   }
+}
+
+String capitalizeFirstLetter(String text) {
+  return text
+      .split(' ')
+      .map((e) => e.isNotEmpty ? e[0].toUpperCase() + e.substring(1) : '')
+      .join(' ');
 }

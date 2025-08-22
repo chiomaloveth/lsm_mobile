@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
+import 'package:logger/logger.dart';
 import 'package:lsm_app/core/constants/svgs.dart';
 import 'package:lsm_app/core/utils/extensions.dart';
 import 'package:lsm_app/features/profile/presentation/provider/profile_provider.dart';
@@ -39,13 +40,18 @@ class _ProfileTopCardState extends ConsumerState<ProfileTopCard> {
     super.initState();
     // final auth = ref.read(authProvider);
 
-    ref
-        .read(profileProvider.notifier)
-        .getUserStats(
-          context,
-          id: widget.userId ?? '',
-          isCurrentUser: widget.isCurrentUser,
-        );
+    WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+      // Logger().d("starting getUserStats profile top card");
+
+      ref
+          .read(profileProvider.notifier)
+          .getUserStats(
+            context,
+            id: widget.userId ?? '',
+            isCurrentUser: widget.isCurrentUser,
+          );
+      // Logger().d("ending getUserStats profile top card");
+    });
   }
 
   @override
@@ -87,7 +93,7 @@ class _ProfileTopCardState extends ConsumerState<ProfileTopCard> {
           ],
         ),
         TextHeader(
-          "${widget.isCurrentUser ? userData?.firstName : viewUserData?.firstName} ${widget.isCurrentUser ? userData?.lastName : viewUserData?.lastName}",
+          "${widget.isCurrentUser ? (userData?.firstName ?? " ") : (viewUserData?.firstName ?? "")} ${widget.isCurrentUser ? (userData?.lastName ?? "") : (viewUserData?.lastName ?? "")}",
           fontWeight: FontWeight.w600,
         ),
         Row(
@@ -95,7 +101,7 @@ class _ProfileTopCardState extends ConsumerState<ProfileTopCard> {
           spacing: 8.w,
           children: [
             TextRegular(
-              '@${widget.isCurrentUser ? userData?.username : viewUserData?.username}',
+              '@${widget.isCurrentUser ? (userData?.username ?? "") : (viewUserData?.username ?? "")}',
               fontWeight: FontWeight.w500,
               color: context.colorScheme.primary,
             ),

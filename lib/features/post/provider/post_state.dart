@@ -41,6 +41,7 @@ class PostState {
     CurrentUserPosts? otherUserPosts,
     Comments? comments,
     CurrentUserPosts? savedPosts,
+    bool clearOtherUserPosts = false,
   }) {
     return PostState(
       popularUsers: popularUsers ?? this.popularUsers,
@@ -50,7 +51,10 @@ class PostState {
       posts: posts ?? this.posts,
       category: category ?? this.category,
       currentUserPosts: currentUserPosts ?? this.currentUserPosts,
-      otherUserPosts: otherUserPosts ?? this.otherUserPosts,
+      otherUserPosts:
+          clearOtherUserPosts == true
+              ? null
+              : otherUserPosts ?? this.otherUserPosts,
       comments: comments ?? this.comments,
       savedPosts: savedPosts ?? this.savedPosts,
     );

@@ -13,7 +13,12 @@ class BottomButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(width: 45, height: 45, child: icon).onTap(onTap: onTap);
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
+      width: 35,
+      height: 35,
+      child: icon,
+    ).onTap(onTap: onTap);
   }
 }
 

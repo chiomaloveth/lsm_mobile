@@ -78,58 +78,58 @@ class _ThreadCardState extends ConsumerState<ThreadCard> {
                     );
                   },
                 ),
-                Expanded(
-                  child: VerticalDivider(
-                    width: 2.w,
-                    // height: double.infinity,
-                    color: context.colorScheme.onSecondary.withOpacity(0.1),
-                  ),
-                ),
-                SizedBox(
-                  width: 70.sp,
-                  child: Stack(
-                    children: [
-                      Container(
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: Colors.transparent,
-                            width: 2.w,
-                          ),
-                        ),
-                        child: AppCachedImage(
-                          imageUrl:
-                              widget.post?.author?.profilePicture ??
-                              'https://images.pexels.com/photos/31517134/pexels-photo-31517134/free-photo-of-black-and-white-portrait-with-shadow-pattern.jpeg?auto=compress&cs=tinysrgb&w=600&lazy=load',
-                          width: 20.sp,
-                          height: 20.sp,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      Positioned(
-                        right: 0,
-                        top: 0,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: context.colorScheme.surface,
-                              width: 2.w,
-                            ),
-                          ),
-                          child: AppCachedImage(
-                            imageUrl:
-                                widget.post?.author?.profilePicture ??
-                                'https://images.pexels.com/photos/31517134/pexels-photo-31517134/free-photo-of-black-and-white-portrait-with-shadow-pattern.jpeg?auto=compress&cs=tinysrgb&w=600&lazy=load',
-                            width: 20.sp,
-                            height: 20.sp,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                // Expanded(
+                //   child: VerticalDivider(
+                //     width: 2.w,
+                //     // height: double.infinity,
+                //     color: context.colorScheme.onSecondary.withOpacity(0.1),
+                //   ),
+                // ),
+                // SizedBox(
+                //   width: 70.sp,
+                //   child: Stack(
+                //     children: [
+                //       Container(
+                //         decoration: BoxDecoration(
+                //           shape: BoxShape.circle,
+                //           border: Border.all(
+                //             color: Colors.transparent,
+                //             width: 2.w,
+                //           ),
+                //         ),
+                //         child: AppCachedImage(
+                //           imageUrl:
+                //               widget.post?.author?.profilePicture ??
+                //               'https://images.pexels.com/photos/31517134/pexels-photo-31517134/free-photo-of-black-and-white-portrait-with-shadow-pattern.jpeg?auto=compress&cs=tinysrgb&w=600&lazy=load',
+                //           width: 20.sp,
+                //           height: 20.sp,
+                //           shape: BoxShape.circle,
+                //         ),
+                //       ),
+                //       Positioned(
+                //         right: 0,
+                //         top: 0,
+                //         child: Container(
+                //           decoration: BoxDecoration(
+                //             shape: BoxShape.circle,
+                //             border: Border.all(
+                //               color: context.colorScheme.surface,
+                //               width: 2.w,
+                //             ),
+                //           ),
+                //           child: AppCachedImage(
+                //             imageUrl:
+                //                 widget.post?.author?.profilePicture ??
+                //                 'https://images.pexels.com/photos/31517134/pexels-photo-31517134/free-photo-of-black-and-white-portrait-with-shadow-pattern.jpeg?auto=compress&cs=tinysrgb&w=600&lazy=load',
+                //             width: 20.sp,
+                //             height: 20.sp,
+                //             shape: BoxShape.circle,
+                //           ),
+                //         ),
+                //       ),
+                //     ],
+                //   ),
+                // ),
               ],
             ),
           ),
